@@ -4,7 +4,7 @@ Gestione delle code di attesa per strutture (sanitarie e non): totem, sportelli,
 gli utenti. Questo documento raccoglie decisioni, regole di dominio e insidie, per riprendere il lavoro da
 qualsiasi PC o sessione. Convenzioni generali del kit in [`AGENTS.md`](../AGENTS.md).
 
-Ultimo aggiornamento: 2026-12-09 · Repository GitHub: da creare (es. `strazzen/nopqueue`), nessun commit ancora.
+Ultimo aggiornamento: 2026-12-09 · Repository GitHub: [`strazzen/nopqueue`](https://github.com/strazzen/nopqueue), branch `main`.
 
 ## Base tecnica
 
@@ -171,7 +171,6 @@ Package `app.nopqueue.board`, Flutter 3.50 / Dart 3.14. Vedi [`clients/board/REA
 4. **App totem** (Flutter, stessa base dell'app TV: le API ci sono, check-in col codice compreso) e **app utenti**
    Android/iOS. `clients/players` è l'app giocatori di Klubo rinominata: chiama API tolte (members, clubs, bookings,
    documents); va rifatta come app utenti (si possono riusare login, profilo, eliminazione account).
-5. Repository GitHub e primo commit (su richiesta).
 
 ## Convenzioni e insidie note
 
