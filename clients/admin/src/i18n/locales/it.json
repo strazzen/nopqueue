@@ -1,0 +1,49 @@
+{
+  "common": {
+    "cancel": "Annulla"
+  },
+  "nav": {
+    "overview": "Panoramica",
+    "settings": "Impostazioni",
+    "sections": {
+      "multitenancy": {
+        "caption": "Tenant",
+        "tenants": "Tenant"
+      },
+      "identity": {
+        "caption": "Identità",
+        "users": "Utenti",
+        "roles": "Ruoli",
+        "impersonation": "Impersonificazione"
+      },
+      "operations": {
+        "caption": "Operazioni",
+        "billing": "Fatturazione",
+        "webhooks": "Webhook",
+        "audits": "Controlli",
+        "health": "Stato del sistema"
+      }
+    }
+  },
+  "chrome": {
+    "primaryNavigation": "Navigazione principale",
+    "appName": "Admin",
+    "collapseSidebar": "Comprimi barra laterale",
+    "expandSidebar": "Espandi barra laterale",
+    "mobileNavDescription": "Sezioni amministrative e link dell'account.",
+    "openNavigationMenu": "Apri il menu di navigazione",
+    "openProfileMenu": "Apri il menu del profilo",
+    "unknownUser": "Sconosciuto",
+    "theme": "Tema",
+    "themeLight": "Chiaro",
+    "themeDark": "Scuro",
+    "language": "Lingua",
+    "languageEnglish": "English",
+    "languageItalian": "Italiano",
+    "account": "Account",
+    "profile": "Profilo",
+    "signOut": "Esci",
+    "signOutDialogTitle": "Uscire da NopQueue?",
+    "signOutDialogDescription": "Dovrai accedere di nuovo per accedere a questo pannello di amministrazione. Il lavoro non salvato in questa sessione andrà perso."
+  }
+}

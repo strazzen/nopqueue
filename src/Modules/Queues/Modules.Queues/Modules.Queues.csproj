@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<RootNamespace>FSH.Modules.Queues</RootNamespace>
+		<AssemblyName>FSH.Modules.Queues</AssemblyName>
+		<NoWarn>$(NoWarn);CA1031;CA1812;CA1859;S3267;S2365;CA1002;S1144</NoWarn>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Queues.Tests" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\..\BuildingBlocks\Persistence\Persistence.csproj" />
+		<ProjectReference Include="..\..\..\BuildingBlocks\Web\Web.csproj" />
+		<ProjectReference Include="..\..\..\BuildingBlocks\Jobs\Jobs.csproj" />
+		<ProjectReference Include="..\Modules.Queues.Contracts\Modules.Queues.Contracts.csproj" />
+		<ProjectReference Include="..\..\Visitors\Modules.Visitors.Contracts\Modules.Visitors.Contracts.csproj" />
+	</ItemGroup>
+
+</Project>

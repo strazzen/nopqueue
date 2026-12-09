@@ -1,0 +1,49 @@
+{
+  "common": {
+    "cancel": "Cancel"
+  },
+  "nav": {
+    "overview": "Overview",
+    "settings": "Settings",
+    "sections": {
+      "multitenancy": {
+        "caption": "Tenants",
+        "tenants": "Tenants"
+      },
+      "identity": {
+        "caption": "Identity",
+        "users": "Users",
+        "roles": "Roles",
+        "impersonation": "Impersonation"
+      },
+      "operations": {
+        "caption": "Operations",
+        "billing": "Billing",
+        "webhooks": "Webhooks",
+        "audits": "Audits",
+        "health": "Health"
+      }
+    }
+  },
+  "chrome": {
+    "primaryNavigation": "Primary navigation",
+    "appName": "Admin",
+    "collapseSidebar": "Collapse sidebar",
+    "expandSidebar": "Expand sidebar",
+    "mobileNavDescription": "Admin sections and account links.",
+    "openNavigationMenu": "Open navigation menu",
+    "openProfileMenu": "Open profile menu",
+    "unknownUser": "Unknown",
+    "theme": "Theme",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "language": "Language",
+    "languageEnglish": "English",
+    "languageItalian": "Italiano",
+    "account": "Account",
+    "profile": "Profile",
+    "signOut": "Sign out",
+    "signOutDialogTitle": "Sign out of NopQueue?",
+    "signOutDialogDescription": "You'll need to sign in again to access this admin. Any unsaved work in this session will be lost."
+  }
+}

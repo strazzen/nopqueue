@@ -1,0 +1,218 @@
+# NopQueue – stato del progetto e decisioni
+
+Gestione delle code di attesa per strutture (sanitarie e non): totem, sportelli, tabelloni TV e app per
+gli utenti. Questo documento raccoglie decisioni, regole di dominio e insidie, per riprendere il lavoro da
+qualsiasi PC o sessione. Convenzioni generali del kit in [`AGENTS.md`](../AGENTS.md).
+
+Ultimo aggiornamento: 2026-12-09 · Repository GitHub: da creare (es. `strazzen/nopqueue`), nessun commit ancora.
+
+## Base tecnica
+
+- Nato da **Klubo** (stessa base FullStackHero, stesse scelte): monolite modulare .NET **10** (passaggio a .NET 11
+  rimandato, deciso il 2026-12-07), PostgreSQL, Flutter per le app (Android, iOS; TV Android).
+- **Un tenant per azienda**; il tenant **condiviso degli utenti** `visitors` (modulo Visitors) contiene gli account di
+  chi frequenta strutture di aziende diverse. Il tenant `root` è la piattaforma.
+- Tolti da Klubo: Courts, Bookings, Messaging, Documents, Members, loghi e migrazioni. Restano i moduli del kit e Push
+  (da riadattare). Le migrazioni sono state rigenerate da zero (`Initial<Modulo>`, una per modulo).
+
+## Preferenze di lavoro
+
+- Si comunica in **italiano**.
+- **Commit e push solo su richiesta**; autore dei commit `Vincenzo Strazzullo <vincenzo.strazzullo@4utime.it>`.
+- Prima di un nuovo modulo si chiariscono le regole di dominio con domande mirate.
+- `src/BuildingBlocks` non si tocca senza approvazione esplicita.
+
+## Modulo Visitors (`src/Modules/Visitors`, route `api/v1/visitors`, ordine 660)
+
+- Tenant condiviso `visitors` ("NopQueue Utenti"), creato dal DbMigrator in ogni ambiente. Chi si registra lì riceve il
+  ruolo **`Visitor`** senza permessi (mai `Basic`); `PlayerRoleSync` lo riallinea.
+- **Profilo** (`VisitorProfile`, id = id dell'account): nome, cognome, telefono (obbligatori), email (dall'account),
+  data di nascita. `GET/PUT /visitors/me`. Senza profilo l'app non può prendere numeri: 409
+  `visitors.profile.required`.
+- **Cosa vede l'azienda** (deciso il 2026-12-07): dal **primo ticket o appuntamento** con quell'azienda nasce un
+  `CompanyLink` (primo e ultimo contatto); da quel momento lo staff vede nome, cognome, telefono, email e data di
+  nascita: `GET /visitors?search=` (paginato), `GET /visitors/{userId}`, permesso `Visitors.Visitors.View`, e nome e
+  telefono sui ticket del pannello sportello (`StaffTicketDto.VisitorName/VisitorPhone`). Un'altra azienda non vede
+  nulla. L'utente vede chi lo vede: `GET /visitors/me/companies`.
+- **Eliminazione account**: dall'app con la password (`POST /visitors/me/delete-account`) o dalla pagina web con il link
+  via email (`/visitors/account-deletion/request|confirm`, `AccountDeletion:PageUrl` in configurazione). Ogni modulo
+  cancella i suoi dati con `IVisitorDataEraser` (Push: dispositivi e preferenze; Queues: toglie l'utente dai ticket, che
+  restano per le statistiche come ticket da totem), poi profilo, collegamenti e account.
+
+## Modulo Queues (`src/Modules/Queues`, route `api/v1/queues`, ordine 710)
+
+Dati di piattaforma come in Klubo: tutte le entità sono `IGlobalEntity` con `TenantId` esplicito, `QueuesDbContext`
+usa sempre il DB condiviso, `QueuesAccess` decide chi chiama (staff → tenant dell'azienda; utente → tenant condiviso;
+`root` e utenti esclusi dalle API dello staff).
+
+- **Sede** (`Site`): un'azienda ha più sedi. Indirizzo, coordinate, **fuso orario** (default `Europe/Rome`), **raggio**
+  entro cui si può prendere il numero dall'app (richiede le coordinate).
+- **Servizio** (`QueueService`) = una coda: **lettera** (1–2, unica nella sede, stampata sul numero: `A012`), nome,
+  minuti medi, "numero dall'app" sì/no, **fasce orarie settimanali** in ora locale (no fasce oltre mezzanotte, no
+  sovrapposizioni). Fuori fascia totem e app non danno numeri; lo sportello sì.
+- **Sportello/ambulatorio** (`Counter`, tipo `Desk`/`Room`): serve uno o più servizi della sua sede; si **apre** e si
+  **chiude**; un solo ticket attivo alla volta (indice unico parziale `UX_Tickets_ActivePerCounter`).
+- **Coda unica** per totem, app e sportello. Numeri per servizio e **giorno locale** della sede (indice unico
+  servizio+giorno+progressivo; due totem insieme: chi perde prende il numero dopo).
+- **Ordine di chiamata** (`QueueOrdering`, funzioni pure testate): urgenti prima di tutti; prioritari come se fossero
+  arrivati **N minuti prima** (default 20: passano chi è appena arrivato, non chi aspetta da molto); appuntamento in
+  orario tiene il suo posto, in anticipo non scavalca, in ritardo oltre la tolleranza (default 10') diventa un arrivo
+  normale. Stima = ⌈(davanti+1) × minuti medi / sportelli aperti⌉.
+- **Ticket**: `Waiting → Called → Serving → Done`, oppure `NoShow`, `Cancelled`; richiamo (conta i richiami), rimessa in
+  coda (anche dopo un "non presentato"), **trasferimento** a un altro servizio della sede mantenendo numero e anzianità,
+  cambio priorità. Due sportelli che chiamano insieme: concorrenza ottimistica su `xmin`, il secondo passa al successivo.
+- **Priorità dal totem e dall'app**: normale o prioritario; **urgente solo dallo sportello**.
+- **App** (provvisorio): numero solo se il servizio lo consente, è in fascia e il telefono (posizione approssimativa
+  inviata dall'app) è entro il raggio della sede; un ticket aperto per utente e servizio; annullabile finché in attesa.
+  Il ticket porta solo l'id dell'utente, mai il nome; in sala si vede solo il numero.
+- **Regole dell'azienda** (`/queues/settings`): anticipo dei prioritari, tolleranza appuntamenti, soglia "quasi il tuo
+  turno", **conservazione** di ticket e appuntamenti (default 365 giorni), e per gli appuntamenti: giorni prenotabili
+  dall'app (60), ore minime per annullare dall'app (2), anticipo del check-in (60'), raggio del check-in dall'app (300 m).
+- **Chiusura del giorno**: job `queues-day-close` ogni ora: i ticket rimasti aperti da un giorno locale passato si
+  chiudono come annullati e gli sportelli della sede si chiudono; gli appuntamenti finiti senza check-in diventano
+  "non presentato"; ticket e appuntamenti oltre la conservazione si cancellano.
+- **Statistiche** per sede e periodo (max 92 giorni): emessi, serviti, non presentati, annullati, in attesa ora, attesa
+  media e massima (dal riferimento alla chiamata), durata media del servizio, carico per ora locale.
+- **Permessi**: `Queues.Setup.View` (basic) / `.Manage`, `Queues.Desk.View` (basic) / `.Operate`,
+  `Queues.Devices.View` (basic) / `.Manage`, `Queues.Appointments.View` (basic) / `.Manage`, `Queues.Stats.View`.
+- Codici di errore 409 per le app: `queues.service.closed`, `queues.remote.disabled`, `queues.remote.distance`,
+  `queues.ticket.duplicate`, `queues.counter.busy`, `queues.counter.closed`; appuntamenti:
+  `queues.appointment.slot_taken`, `.too_far_ahead`, `.limit`, `.not_booked`, `.cancel_too_late`,
+  `queues.checkin.too_early`, `.too_late`, `.unavailable`.
+- Gli enum viaggiano come **testo** sia in REST sia su SignalR (`JsonStringEnumConverter` sugli enum dei Contracts:
+  senza, SignalR li mandava come numeri).
+
+### Dispositivi: tabelloni TV e totem
+
+- Il dispositivo non è un utente: `POST /devices/register` (anonimo, rate limit `auth`) restituisce un **codice di
+  abbinamento** di 6 caratteri senza caratteri ambigui (niente 0/O, 1/I/L) e un **token** segreto; nel DB c'è solo
+  l'hash SHA-256. Il codice vale 24 ore.
+- Lo staff abbina dalla dashboard (`POST /devices/pair` con codice, sede, nome, impostazioni); può rinominare,
+  scegliere sportelli e servizi da mostrare (vuoto = tutti), voce, lingua, gong, ripetizioni (1–3) e **revocare**.
+- Il dispositivo chiama con l'header `X-Device-Token`: `GET /devices/status`, `GET /devices/board` (tabellone),
+  `GET /devices/kiosk/services` e `POST /devices/kiosk/tickets` (totem).
+- **Tempo reale**: hub dei dispositivi `/api/v1/queues/devices/hub?device=<token>` (`BoardHub`, anonimo: il token si
+  verifica alla connessione, un token errato viene disconnesso), gruppi `site:{id}` e `device:{id}`. Eventi
+  `TicketCalled` (la chiamata, così il TV la mostra e la annuncia subito), `QueueChanged` { siteId }, `DeviceChanged`
+  (impostazioni cambiate o revoca). Staff e utenti ricevono `QueuesChanged` { siteId } sull'hub del kit (`tenant:{id}`,
+  `user:{id}`). Nessun dato personale negli eventi.
+- `BoardStateDto.UtcOffsetMinutes`: il TV mostra l'ora **della sede**, mai quella del proprio orologio o fuso.
+
+## App tabellone per Android TV (`clients/board`, Flutter)
+
+Package `app.nopqueue.board`, Flutter 3.50 / Dart 3.14. Vedi [`clients/board/README.md`](../clients/board/README.md).
+
+![Tabellone](img/tabellone-tv.png)
+
+- **Abbinamento**: al primo avvio si registra e mostra il codice grande; ogni 5 s controlla se è stato abbinato.
+  Token in `flutter_secure_storage`; codice rinnovato dopo 23 ore; token revocato → nuovo codice.
+- **Tabellone**: chiamata in corso in grande (pulsa all'arrivo), chi è a ogni sportello/ambulatorio, ultime chiamate
+  con orario, persone in attesa per servizio, ora e data della sede, avviso se la connessione cade.
+- **Annuncio**: gong (`assets/sounds/chime.wav`, generato) e poi voce con la sintesi vocale del TV (`flutter_tts`,
+  lingua dalle impostazioni, es. "Numero A 12, Sportello 3", il numero letto come numero), ripetuto quanto configurato.
+  Se il TV non ha la voce per quella lingua: solo gong e schermo. Le chiamate si mettono in fila, ognuna resta in
+  evidenza almeno 6 s.
+- **Affidabilità**: hub con riconnessione infinita (2, 5, 10, 30, 60 s) più ricarica ogni 30 s; una chiamata vista da
+  una delle due vie si annuncia una volta sola (chiave ticket+richiamo) e solo se recente (meno di 2'), così dopo un
+  riavvio il TV non rilegge la mattinata.
+- **TV**: launcher Leanback con banner, nessun touchscreen richiesto, orizzontale, schermo intero, **schermo sempre
+  acceso** (`FLAG_KEEP_SCREEN_ON` in `MainActivity`; il plugin wakelock è stato tolto perché restava bloccato),
+  **avvio all'accensione** (`BootReceiver`; alcuni TV Android 10+ lo bloccano se l'app non è il launcher predefinito).
+- Tasto **OK** del telecomando: menu con stato della voce, **Prova voce e gong**, Riconnetti, Disabbina.
+
+### Appuntamenti (fatto il 2026-12-09, deciso il 2026-12-07)
+
+![Chiamata in ambulatorio](img/tabellone-ambulatori.png)
+
+- **Tipologie** (`AppointmentType`) per servizio: nome, descrizione, **durata 5–240'**, prenotabile dall'app sì/no
+  (no = solo lo staff), attiva. Una nuova durata vale per le prenotazioni nuove.
+- **Agenda per ambulatorio** (`AgendaWindow`): fasce settimanali in ora locale con le tipologie che l'ambulatorio fa (solo
+  tipologie dei servizi che serve; niente sovrapposizioni; `PUT /counters/{id}/agenda` sostituisce tutto, gli
+  appuntamenti già presi restano). **Blocchi** (`AgendaBlock`, ora locale → UTC): ferie, riunioni.
+- **Slot** (`AppointmentSlots.Free`, funzione pura testata): partono dall'inizio della fascia e avanzano della durata della
+  tipologia; liberi se nel futuro e senza sovrapposizioni con appuntamenti (prenotati o arrivati) e blocchi; gli orari
+  che non esistono per il cambio dell'ora sono saltati.
+- **Prenotazione** (`AppointmentBook`): lo slot deve essere uno di quelli liberi, ricontrollato sotto un **lock per
+  ambulatorio** (`pg_advisory_xact_lock`): 10 prenotazioni simultanee dello stesso slot → 1 sola riesce. L'utente: solo
+  tipologie prenotabili, entro i giorni dell'azienda, al massimo **3 appuntamenti attivi per azienda**, mai due
+  sovrapposti; serve il profilo e da lì l'azienda lo vede. Lo staff: qualsiasi tipologia e giorno, per un utente che
+  l'azienda già vede o per un **ospite** (nome e telefono), con note.
+- **Codice** di 6 caratteri (stesso alfabeto dei dispositivi) unico tra gli appuntamenti prenotati dell'azienda.
+- **Annullamento**: l'utente fino a N ore prima (default 2), lo staff fino all'inizio.
+- **Arrivo (check-in)**: da `CheckInEarlyMinutes` prima dell'inizio fino alla fine dello slot. Dall'**app** solo se la
+  sede ha le coordinate e il telefono è entro il raggio del check-in; al **totem** con il codice (spazi, trattini e
+  minuscole ammessi). Il check-in crea il ticket `Appointment` del servizio con l'orario dell'appuntamento come
+  riferimento (in orario tiene il posto) e **assegnato all'ambulatorio** (`Ticket.AssignedCounterId`): solo
+  quell'ambulatorio lo vede nella coda e lo chiama; un trasferimento lo libera. Il ticket nel pannello porta
+  appuntamento, orario e nome.
+- **API**: staff `GET /sites/{id}/appointments?day=`, `GET /appointment-types/{id}/availability?day=&counterId=`,
+  `POST /appointments`, `POST /appointments/{id}/cancel`; configurazione `…/services/{id}/appointment-types`,
+  `PUT /appointment-types/{id}`, `GET|PUT /counters/{id}/agenda`, `POST /counters/{id}/agenda/blocks`,
+  `DELETE /agenda/blocks/{id}`; app `GET /me/sites/{id}/appointment-types`,
+  `GET /me/appointment-types/{id}/availability?day=`, `POST|GET /me/appointments`, `POST /me/appointments/{id}/cancel`,
+  `POST /me/appointments/{id}/check-in`; totem `POST /devices/kiosk/check-in`.
+- **Eliminazione account**: gli appuntamenti futuri si annullano (lo slot si libera), i passati restano anonimi.
+- Il tabellone intitola il riquadro "Agli sportelli", "Negli ambulatori" o "Sportelli e ambulatori" secondo cosa chiama.
+
+### Chiamata del medico (deciso il 2026-12-07, da realizzare)
+
+- **Chiamata**: la fa il responsabile dell'ambulatorio in quel momento (il medico) con un pulsante **fisico** (Wi-Fi,
+  abbinato all'ambulatorio come i TV; oppure USB/Bluetooth che preme un tasto nella pagina operatore della dashboard) o
+  **virtuale** (dashboard, o una funzione dell'app Android/iOS per lo staff).
+
+## Prossimi passi
+
+1. **Push** per "quasi il tuo turno" e "sei chiamato" (oggi Push usa ancora le categorie di Klubo e il campo `PlayerId`,
+   che ora contiene l'id dell'account visitatore).
+2. **Chiamata del medico** (sopra).
+3. **Dashboard React**: configurazione (sedi, servizi, orari, sportelli, tipologie, agende), pannello sportello,
+   appuntamenti del giorno, abbinamento TV/totem, statistiche. Oggi contiene ancora le pagine di Klubo (bookings, club,
+   courts, members, messages) che chiamano API tolte: da togliere.
+4. **App totem** (Flutter, stessa base dell'app TV: le API ci sono, check-in col codice compreso) e **app utenti**
+   Android/iOS. `clients/players` è l'app giocatori di Klubo rinominata: chiama API tolte (members, clubs, bookings,
+   documents); va rifatta come app utenti (si possono riusare login, profilo, eliminazione account).
+5. Repository GitHub e primo commit (su richiesta).
+
+## Convenzioni e insidie note
+
+- Valgono tutte quelle di Klubo (`docs/KLUBO.md` nel repo di Klubo): 4 punti per registrare un modulo, validator per
+  ogni command, nomi degli endpoint con verbi ammessi (aggiunti: Open, Call, Apply, Transfer, Pair, Book, CheckIn), 0 avvisi.
+- Migrazioni: dalla radice `dotnet ef migrations add <Nome> --project src/Host/NopQueue.Migrations.PostgreSQL
+  --startup-project src/Host/NopQueue.Api --context <X>DbContext --output-dir <X>` (strumento locale: `dotnet tool restore`).
+- Un commento XML su un parametro di un record posizionale (`/// <summary>` prima del parametro) è errore CS1587: con
+  `TreatWarningsAsErrors` la build fallisce e i test con `--no-build` girano sui binari vecchi. Controllare sempre
+  "0 Error(s)".
+- Flutter 3.50: il Material sta nel pacchetto `material_ui` (`import 'package:material_ui/material_ui.dart'`).
+- DbMigrator in locale: serve `DOTNET_ENVIRONMENT=Development` (non basta `ASPNETCORE_ENVIRONMENT`), altrimenti non
+  legge `Seed:DefaultAdminPassword` e il seed fallisce. Gli account del tenant `visitors` devono confermare l'email
+  prima del login (in prova: `EmailConfirmed` a mano nel DB).
+- Flutter web per provare il tabellone in un browser: `flutter build web --no-web-resources-cdn` (senza, CanvasKit si
+  scarica da un CDN e la pagina resta bianca dove non è raggiungibile).
+
+## Stato dei test (2026-12-09, in locale)
+
+- .NET: build 0 errori/0 avvisi; unit test tutti verdi (Queues 32, Visitors 10, Identity 312, Architecture 51 e gli altri
+  moduli del kit). **Integration.Tests** (Testcontainers) qui non partono: Docker funziona (`dockerd` va avviato a mano
+  nel container), Postgres e Valkey si scaricano, ma l'immagine `minio/minio` non è scaricabile da Docker Hub e quay.io
+  non è raggiungibile. Sul PC con Docker Desktop dovrebbero girare; altrimenti va cambiata l'immagine in
+  `src/Tests/Integration.Tests/Infrastructure/FshWebApplicationFactory.cs`.
+- Prove end-to-end sull'API locale: Visitors (profilo, collegamento, eliminazione) e appuntamenti (50 controlli più la
+  prova di concorrenza), script in scratchpad non versionati.
+- React: admin lint 0 errori, build ok, Playwright 109/109; dashboard lint 0 errori, build ok, Playwright 151/152 (il test
+  "View roadmap" del kit fallisce a intermittenza in parallelo, da solo passa).
+- Flutter: board analyze pulito, 3 test; prova dal vivo nel browser (build web) con abbinamento, check-in al totem e
+  chiamata dell'ambulatorio. players: 43 test verdi ma è l'app di Klubo (vedi sopra).
+- Playwright dei progetti React è fissato a 1.60: in questo ambiente si usa il Chromium in `/opt/pw-browsers` con una
+  config temporanea che importa quella del progetto (`launchOptions.executablePath`).
+
+## Comandi utili
+
+```
+dotnet build src/NopQueue.slnx
+dotnet test src/Tests/Queues.Tests
+dotnet test src/Tests/Visitors.Tests
+dotnet test src/Tests/Architecture.Tests
+dotnet run --project src/Host/NopQueue.DbMigrator -- apply --seed
+dotnet run --project src/Host/NopQueue.DbMigrator -- seed-demo
+cd clients/board && flutter analyze && flutter test
+```

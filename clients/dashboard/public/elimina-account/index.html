@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Elimina account · NopQueue</title>
+  <meta name="description" content="Come eliminare il tuo account NopQueue e i dati collegati.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.ico">
+  <style>
+    :root { --ink: #1C2230; --muted: #5B6475; --brand: #0B2A6E; --link: #126EA5; --line: #E2E7EF; --bg: #F6F8FB; --card: #fff; --danger: #B3261E; --soft: #FDECEA; }
+    @media (prefers-color-scheme: dark) {
+      :root { --ink: #E8ECF3; --muted: #A4ADBD; --brand: #8FB8F0; --link: #6FB6E6; --line: #2C3444; --bg: #141925; --card: #1C2230; --danger: #F2B8B5; --soft: #3A2221; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+    main { max-width: 560px; margin: 0 auto; padding: 24px 16px 48px; }
+    section { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
+    img { height: 40px; display: block; margin-bottom: 16px; }
+    h1 { color: var(--brand); font-size: 24px; line-height: 1.25; margin: 0 0 12px; }
+    h2 { font-size: 16px; margin: 20px 0 4px; }
+    p, ul { margin: 0 0 12px; }
+    ul { padding-left: 20px; }
+    a { color: var(--link); }
+    label { display: block; font-weight: 600; margin: 20px 0 6px; }
+    input { width: 100%; font: inherit; padding: 12px; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+    button { width: 100%; margin-top: 12px; padding: 14px; font: inherit; font-weight: 600; color: #fff; background: #B3261E; border: 0; border-radius: 10px; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: default; }
+    .note { padding: 12px; border-radius: 10px; background: var(--soft); color: var(--danger); margin-top: 16px; }
+    footer { margin-top: 16px; text-align: center; color: var(--muted); font-size: 14px; }
+    [hidden] { display: none; }
+  </style>
+</head>
+<body>
+<main>
+  <section>
+    <img src="/nopqueue-logo.png" alt="NopQueue">
+    <h1 data-t="title"></h1>
+
+    <div id="ask" hidden>
+      <p data-t="intro"></p>
+      <h2 data-t="goneTitle"></h2>
+      <p data-t="gone"></p>
+      <h2 data-t="staysTitle"></h2>
+      <p data-t="stays"></p>
+      <form id="ask-form">
+        <label for="email" data-t="emailLabel"></label>
+        <input id="email" type="email" autocomplete="email" required>
+        <button type="submit" data-t="send"></button>
+      </form>
+    </div>
+
+    <p id="sent" hidden data-t="sent"></p>
+
+    <div id="confirm" hidden>
+      <p><span data-t="confirmIntro"></span> <strong id="confirm-email"></strong>.</p>
+      <p data-t="confirmWarning"></p>
+      <button id="confirm-button" type="button" data-t="confirm"></button>
+    </div>
+
+    <p id="done" hidden data-t="done"></p>
+    <p id="invalid" hidden data-t="invalid"></p>
+
+    <div id="blocked" hidden>
+      <p data-t="blockedIntro"></p>
+      <ul id="blocks"></ul>
+      <p data-t="blockedHelp"></p>
+    </div>
+
+    <p id="error" class="note" hidden data-t="error"></p>
+  </section>
+  <footer>NopQueue · <a href="/privacy/" data-t="privacy"></a></footer>
+</main>
+<script>
+  var texts = {
+    it: {
+      title: 'Elimina il tuo account NopQueue',
+      intro: "Puoi eliminare l'account anche dall'app: Profilo → Elimina account. Se non hai più l'app, scrivi qui sotto l'email dell'account: ti mandiamo un link per confermare.",
+      goneTitle: 'Cosa viene cancellato',
+      gone: 'Account, profilo, foto, tessere, collegamenti ai club, pareri dati e ricevuti, inviti, dispositivi e preferenze.',
+      staysTitle: 'Cosa resta, senza il tuo nome',
+      stays: 'Partite giocate, risultati, incassi dei club e i messaggi che hai scritto: restano per i club e gli altri giocatori, ma al posto del tuo nome compare "Giocatore eliminato". I backup si sovrascrivono entro 14 giorni.',
+      emailLabel: "Email dell'account",
+      send: 'Mandami il link',
+      sent: "Se l'email corrisponde a un account NopQueue riceverai a breve un messaggio con il link, valido 24 ore. Controlla anche lo spam.",
+      confirmIntro: "Stai per eliminare definitivamente l'account",
+      confirmWarning: "L'operazione è immediata e non si può annullare.",
+      confirm: 'Elimina definitivamente il mio account',
+      done: 'Il tuo account è stato eliminato.',
+      invalid: 'Il link non è valido o è scaduto. Riapri questa pagina e chiedine uno nuovo.',
+      blockedIntro: 'Per ora non possiamo eliminare il tuo account, perché hai queste partite:',
+      blockedHelp: 'Annulla le partite che organizzi dall\'app o contatta il club. Poi riapri il link dell\'email.',
+      organizer: 'organizzi tu la partita',
+      tooLate: 'è troppo vicina per uscirne da solo',
+      error: 'Qualcosa non ha funzionato. Riprova tra qualche minuto.',
+      privacy: 'Informativa privacy'
+    },
+    en: {
+      title: 'Delete your NopQueue account',
+      intro: "You can also delete the account in the app: Profile → Delete account. If you no longer have the app, enter the account email below: we'll send you a link to confirm.",
+      goneTitle: 'What is deleted',
+      gone: 'Account, profile, photo, cards, club links, opinions given and received, invitations, devices and preferences.',
+      staysTitle: 'What stays, without your name',
+      stays: 'Matches played, results, club payments and the messages you wrote: they stay for clubs and other players, with "Giocatore eliminato" in place of your name. Backups are overwritten within 14 days.',
+      emailLabel: 'Account email',
+      send: 'Send me the link',
+      sent: "If the email matches a NopQueue account you'll shortly get a message with the link, valid for 24 hours. Check your spam folder too.",
+      confirmIntro: "You are about to permanently delete the account",
+      confirmWarning: 'This happens at once and cannot be undone.',
+      confirm: 'Permanently delete my account',
+      done: 'Your account has been deleted.',
+      invalid: 'This link is not valid or has expired. Open this page again and ask for a new one.',
+      blockedIntro: "We can't delete your account yet, because of these matches:",
+      blockedHelp: 'Cancel the matches you organize from the app, or contact the club. Then open the email link again.',
+      organizer: 'you organize this match',
+      tooLate: 'too close to leave alone',
+      error: 'Something went wrong. Try again in a few minutes.',
+      privacy: 'Privacy policy'
+    }
+  };
+
+  var hash = new URLSearchParams(location.hash.slice(1));
+  var lang = (hash.get('lang') || navigator.language || 'it').slice(0, 2) === 'en' ? 'en' : 'it';
+  var t = texts[lang];
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = t[el.dataset.t]; });
+
+  function only(id) {
+    ['ask', 'sent', 'confirm', 'done', 'invalid', 'blocked', 'error'].forEach(function (s) {
+      document.getElementById(s).hidden = s !== id;
+    });
+  }
+
+  async function api(path, body) {
+    var config = await (await fetch('/config.json', { cache: 'no-store' })).json();
+    var response = await fetch((config.apiBase || '').replace(/\/$/, '') + '/api/v1/members/account-deletion/' + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'tenant': 'players', 'Accept-Language': lang },
+      body: JSON.stringify(body)
+    });
+    if (!response.ok) throw new Error(String(response.status));
+    return response.status === 204 ? null : response.json();
+  }
+
+  function blockText(b) {
+    var when = new Date(b.date + 'T' + b.start).toLocaleString(lang, { dateStyle: 'medium', timeStyle: 'short' });
+    return b.clubName + ', ' + when + ': ' + (b.kind === 'Organizer' ? t.organizer : t.tooLate);
+  }
+
+  document.getElementById('ask-form').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var button = e.target.querySelector('button');
+    button.disabled = true;
+    try {
+      await api('request', { email: document.getElementById('email').value.trim() });
+      only('sent');
+    } catch (err) {
+      document.getElementById('error').hidden = false;
+      button.disabled = false;
+    }
+  });
+
+  document.getElementById('confirm-button').addEventListener('click', async function (e) {
+    e.target.disabled = true;
+    try {
+      var result = await api('confirm', { email: hash.get('email'), token: hash.get('token') });
+      if (result.deleted) {
+        history.replaceState(null, '', location.pathname);
+        only('done');
+      } else if (result.invalidCredentials) {
+        only('invalid');
+      } else {
+        var list = document.getElementById('blocks');
+        result.blocks.forEach(function (b) {
+          var item = document.createElement('li');
+          item.textContent = blockText(b);
+          list.appendChild(item);
+        });
+        only('blocked');
+      }
+    } catch (err) {
+      document.getElementById('error').hidden = false;
+      e.target.disabled = false;
+    }
+  });
+
+  if (hash.get('email') && hash.get('token')) {
+    document.getElementById('confirm-email').textContent = hash.get('email');
+    only('confirm');
+  } else {
+    only('ask');
+  }
+</script>
+</body>
+</html>

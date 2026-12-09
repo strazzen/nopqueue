@@ -1,0 +1,700 @@
+{
+  "@@locale": "en",
+  "appTitle": "NopQueue",
+  "tagline": "Club like a social",
+  "loading": "Loading…",
+  "retry": "Retry",
+  "save": "Save",
+  "saved": "Saved",
+  "cancel": "Cancel",
+  "close": "Close",
+  "required": "Required",
+  "genericError": "Something went wrong. Please try again.",
+  "networkError": "Can't reach NopQueue. Check your connection.",
+  "signInTitle": "Welcome back",
+  "signIn": "Sign in",
+  "email": "Email",
+  "password": "Password",
+  "invalidEmail": "Enter a valid email",
+  "forgotPassword": "Forgot password?",
+  "noAccount": "New to NopQueue?",
+  "createAccount": "Create an account",
+  "registerTitle": "Create your account",
+  "firstName": "First name",
+  "lastName": "Last name",
+  "phone": "Phone",
+  "confirmPassword": "Confirm password",
+  "passwordRules": "At least 10 characters, with an uppercase letter, a lowercase letter and a digit.",
+  "passwordTooWeak": "The password doesn't meet the rules",
+  "passwordsDontMatch": "Passwords don't match",
+  "registerDoneTitle": "Check your inbox",
+  "registerDoneBody": "We sent an email to {email}. Confirm your address, then sign in.",
+  "@registerDoneBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "backToSignIn": "Back to sign in",
+  "haveAccount": "Already have an account?",
+  "forgotTitle": "Reset your password",
+  "forgotBody": "Enter your account email: we'll send you a link to choose a new password.",
+  "sendResetLink": "Send link",
+  "resetSent": "If an account exists for that email, the link is on its way.",
+  "haveResetLink": "I have the link",
+  "resetTitle": "Choose a new password",
+  "resetBody": "Paste the link from the email, then choose your new password.",
+  "resetLink": "Link from the email",
+  "resetLinkInvalid": "This doesn't look like a NopQueue reset link",
+  "newPassword": "New password",
+  "setPassword": "Set password",
+  "passwordChanged": "Password changed. Sign in with the new one.",
+  "signOut": "Sign out",
+  "signOutConfirm": "Sign out of NopQueue?",
+  "tabClubs": "Clubs",
+  "tabFind": "Find",
+  "tabProfile": "Profile",
+  "profileTitle": "My profile",
+  "completeProfileTitle": "Complete your profile",
+  "completeProfileBody": "Clubs see your name, nickname and phone. Your level helps you find the right matches.",
+  "nickname": "Nickname",
+  "contactEmail": "Another email for clubs (optional)",
+  "contactEmailHint": "Only if you want clubs to write to an address other than the one you sign in with. Shared only with the clubs you allow.",
+  "declaredLevel": "My level",
+  "levelNotSet": "Not set",
+  "levelBeginner": "Beginner",
+  "levelIntermediate": "Intermediate",
+  "levelAdvanced": "Advanced",
+  "levelCompetitive": "Competitive",
+  "levelPro": "Pro",
+  "editProfile": "Edit profile",
+  "peerLevel": "Other players' opinion: {level} ({count, plural, =1{1 opinion} other{{count} opinions}})",
+  "@peerLevel": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noPeerOpinions": "No opinions from other players yet",
+  "federationCards": "Federation cards",
+  "federationCardsHint": "Optional. Shared only with clubs you allow.",
+  "noCards": "No cards",
+  "addCard": "Add card",
+  "federation": "Federation",
+  "cardNumber": "Number",
+  "validUntil": "Valid until",
+  "removeCard": "Remove card",
+  "language": "Language",
+  "languageItalian": "Italiano",
+  "languageEnglish": "English",
+  "account": "Account",
+  "myClubsTitle": "My clubs",
+  "noClubsTitle": "No clubs yet",
+  "noClubsBody": "Find your club and link to it: you choose what it can see.",
+  "findClubs": "Find a club",
+  "searchClubs": "Search clubs",
+  "noClubsFound": "No clubs found",
+  "linked": "Linked",
+  "join": "Link",
+  "joinTitle": "Link to {club}",
+  "@joinTitle": {
+    "placeholders": {
+      "club": {
+        "type": "String"
+      }
+    }
+  },
+  "alwaysShared": "The club always sees your name, nickname and phone.",
+  "shareEmail": "Share my email",
+  "shareCards": "Share my federation cards",
+  "joined": "You are linked to {club}",
+  "@joined": {
+    "placeholders": {
+      "club": {
+        "type": "String"
+      }
+    }
+  },
+  "leave": "Unlink from the club",
+  "leaveTitle": "Unlink from {club}?",
+  "@leaveTitle": {
+    "placeholders": {
+      "club": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveBody": "The club will no longer see you. You can link again later.",
+  "left": "You are no longer linked to {club}",
+  "@left": {
+    "placeholders": {
+      "club": {
+        "type": "String"
+      }
+    }
+  },
+  "rejoin": "Link again",
+  "revoked": "Unlinked",
+  "clubLevel": "Club level",
+  "membership": "Membership",
+  "member": "Member",
+  "notMember": "Not a member",
+  "memberUntil": "{type} until {date}",
+  "@memberUntil": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "membershipExpired": "Expired on {date}",
+  "@membershipExpired": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "linkedSince": "Linked since {date}",
+  "@linkedSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "whatClubSees": "What the club sees",
+  "consentsSaved": "Preferences saved",
+  "invitationsTitle": "Invitations",
+  "invitationFrom": "{club} invites you to link",
+  "@invitationFrom": {
+    "placeholders": {
+      "club": {
+        "type": "String"
+      }
+    }
+  },
+  "accept": "Accept",
+  "decline": "Decline",
+  "declined": "Invitation declined",
+  "tabPlay": "Play",
+  "playTitle": "Play",
+  "bookCourt": "Book a court",
+  "myMatches": "My matches",
+  "noUpcoming": "No upcoming matches.",
+  "openMatches": "Open matches in your clubs",
+  "noOpenMatches": "No open matches right now.",
+  "privateBooking": "Private",
+  "openMatch": "Open match",
+  "organizer": "Organizer",
+  "levelRange": "Level {min}–{max}",
+  "@levelRange": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "levelFits": "Fits you",
+  "levelDoesntFit": "Not for you",
+  "chooseClub": "Club",
+  "noLinkedClubs": "Link to a club to book",
+  "closed": "Closed",
+  "free": "Free",
+  "taken": "Taken",
+  "yours": "Yours",
+  "openShort": "Open {occupied}/4",
+  "@openShort": {
+    "placeholders": {
+      "occupied": {
+        "type": "int"
+      }
+    }
+  },
+  "noCourtsDay": "No bookable courts on this day",
+  "bookSlotTitle": "Book {court}",
+  "@bookSlotTitle": {
+    "placeholders": {
+      "court": {
+        "type": "String"
+      }
+    }
+  },
+  "privateHint": "The court is yours: add your partners later, or leave seats free (charged to you).",
+  "openMatchHint": "Other players of the club can join the free seats. If it's not full in time, the club cancels it.",
+  "levelRangeOptional": "Level range (optional)",
+  "minLevel": "Minimum",
+  "maxLevel": "Maximum",
+  "anyLevel": "Any",
+  "levelRangeInvalid": "Set both ends, with the minimum not above the maximum.",
+  "book": "Book",
+  "booked": "Booking confirmed",
+  "priceAfterBooking": "Your share of the price appears in the booking.",
+  "bookingTitle": "Match",
+  "bookingGone": "This booking is no longer available",
+  "seatEmpty": "Free seat",
+  "guest": "Guest",
+  "you": "you",
+  "myShare": "Your share",
+  "courtTotal": "Court total",
+  "emptyCharged": "Free seats are charged to the organizer.",
+  "addPlayer": "Add",
+  "addPlayerTitle": "Add a player",
+  "clubMate": "Club mate",
+  "guestNoAccount": "Guest",
+  "guestName": "Name (optional)",
+  "noMates": "No other players linked to this club.",
+  "seatAdded": "Player added",
+  "joinMatch": "Join",
+  "joinedMatch": "You joined the match",
+  "levelRequired": "To join, your level must be between {min} and {max}.",
+  "@levelRequired": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveMatch": "Leave the match",
+  "leaveMatchConfirm": "Your seat goes back to the other players.",
+  "leftMatch": "You left the match",
+  "cancelBooking": "Cancel booking",
+  "cancelBookingConfirm": "The court becomes free again for everyone.",
+  "bookingCancelled": "Booking cancelled",
+  "tooLateConflict": "It's too late to do this from the app: contact the club.",
+  "joinConflict": "You can't join this match: it may be full, or you don't fit its level or category.",
+  "bookConflict": "This slot can't be booked: it may have just been taken, or be beyond the days the club allows in advance.",
+  "seatConflict": "This seat can't be changed: it may be taken, the player is already in the match, or doesn't fit the category.",
+  "keepBooking": "Keep it",
+  "stayInMatch": "Stay",
+  "clubPlayers": "Club players",
+  "clubPlayersHint": "See their levels and give your opinion",
+  "clubPlayersTitle": "Players · {club}",
+  "@clubPlayersTitle": {
+    "placeholders": {
+      "club": {
+        "type": "String"
+      }
+    }
+  },
+  "noClubPlayers": "No other players yet",
+  "noClubPlayersBody": "When other players link to this club you'll find them here.",
+  "noOpinionsShort": "No opinions yet",
+  "opinionsShort": "Opinions: {level} ({count, plural, =1{1 opinion} other{{count} opinions}})",
+  "@opinionsShort": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "giveOpinion": "Give opinion",
+  "myOpinion": "You: {level}",
+  "@myOpinion": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "opinionOf": "Your opinion of {name}",
+  "@opinionOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "opinionSigned": "The player will see that it comes from you.",
+  "opinionLevel": "Level",
+  "opinionComment": "Comment (optional)",
+  "opinionCommentHint": "E.g. strong at the net, consistent from the back",
+  "opinionSaved": "Opinion saved",
+  "opinionRemoved": "Opinion withdrawn",
+  "removeOpinion": "Withdraw my opinion",
+  "receivedOpinions": "Opinions received",
+  "seeWhoRated": "See who gave them",
+  "noReceivedOpinionsBody": "Players of your clubs can give their opinion of your level.",
+  "mateDeclaredLevel": "Declared level",
+  "searchPlayersHint": "Name, surname or level (e.g. 3.5)",
+  "clearSearch": "Clear search",
+  "noPlayersMatch": "No player matches your search.",
+  "clubInfo": "Club page",
+  "clubInfoHint": "Photos, where it is and its numbers",
+  "openInMaps": "Open in Google Maps",
+  "callClub": "Call",
+  "website": "Website",
+  "gallery": "Gallery",
+  "clubNumbers": "The club in numbers",
+  "last30Days": "last 30 days",
+  "statPlayers": "Players",
+  "statMembers": "Members",
+  "statMatches": "Matches",
+  "statOccupancy": "Court occupancy",
+  "statAveragePlayers": "Players per match",
+  "statDistinctPlayers": "Different players",
+  "noClubInfo": "The club hasn't filled in its page yet.",
+  "watchVideo": "Watch the video",
+  "linkToClub": "Link to the club",
+  "changePhoto": "Change photo",
+  "photoFromGallery": "Choose from gallery",
+  "photoFromCamera": "Take a photo",
+  "removePhoto": "Remove photo",
+  "photoSaved": "Photo updated",
+  "photoRemoved": "Photo removed",
+  "photoHint": "Your clubs and club mates see it.",
+  "tabMessages": "Messages",
+  "conversations": "Chats",
+  "announcements": "Announcements",
+  "noConversations": "No conversations yet",
+  "noConversationsBody": "Write to a club mate from the club's players, to your club, or chat with the players of a match.",
+  "noMessagesYet": "No messages yet",
+  "noAnnouncements": "No announcements",
+  "noAnnouncementsBody": "Your clubs' announcements will appear here.",
+  "newBadge": "New",
+  "membersOnly": "members only",
+  "writeMessage": "Write a message…",
+  "send": "Send",
+  "chatClosed": "You can no longer write here: the history stays readable.",
+  "writeTo": "Write a message",
+  "writeToClub": "Write to the club",
+  "writeToClubHint": "The club's staff will answer you",
+  "matchChat": "Match chat",
+  "slotPast": "Past",
+  "notifications": "Notifications",
+  "notificationsHint": "What to be notified about on this phone",
+  "notifyMessages": "Messages",
+  "notifyAnnouncements": "Club announcements",
+  "notifyMatches": "My matches",
+  "notifyMatchesHint": "Who joins or leaves, complete or cancelled matches",
+  "notifyReminders": "Match reminder",
+  "notifyRemindersHint": "2 hours before the start",
+  "resultTitle": "Result",
+  "resultEnterPrompt": "How did it go? Enter the result: your opponents confirm it.",
+  "enterResult": "Enter result",
+  "correctResult": "Correct result",
+  "confirmResult": "Confirm",
+  "disputeResult": "Contest",
+  "resultReviewHint": "Is this the score? Confirm it, or contest it if it's wrong. With no answer it becomes valid at the deadline.",
+  "resultReviewStaffHint": "The club entered this score: contest it if it's wrong, otherwise it becomes valid at the deadline.",
+  "resultPending": "To confirm",
+  "resultDisputed": "Contested",
+  "resultConfirmed": "Confirmed",
+  "resultEnteredBy": "Entered by {name}",
+  "@resultEnteredBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "resultEnteredByClub": "Entered by the club",
+  "resultDisputedBy": "Contested by {name}",
+  "@resultDisputedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "yourPartner": "Your partner",
+  "resultOpponents": "Opponents: {names}",
+  "@resultOpponents": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "resultUs": "Us",
+  "resultThem": "Them",
+  "resultSet": "Set {n}",
+  "@resultSet": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "addSet": "Add set",
+  "removeSet": "Remove set",
+  "resultInvalid": "Each set needs two different scores and the match a winner.",
+  "saveResult": "Save result",
+  "resultSaveHint": "Your opponents get a notification to confirm it.",
+  "resultSaved": "Result saved",
+  "resultConfirmedToast": "Result confirmed",
+  "resultDisputedToast": "Result contested: it can be corrected, or the club decides",
+  "resultConflict": "The result has changed in the meantime: check it again.",
+  "disputeTitle": "Contest the result",
+  "disputeHint": "Then you or another player can enter the right score, or the club decides.",
+  "disputeNote": "What's wrong? (optional)",
+  "resultsToDo": "Results to enter or confirm",
+  "resultToEnter": "Enter the result",
+  "resultToReview": "Result to confirm",
+  "matchWasCancelled": "This match was cancelled.",
+  "playedMatchesTitle": "Played matches",
+  "noResultsYet": "No match with a result yet",
+  "matchStats": "{played} played · {won} won · {lost} lost",
+  "@matchStats": {
+    "placeholders": {
+      "played": {
+        "type": "int"
+      },
+      "won": {
+        "type": "int"
+      },
+      "lost": {
+        "type": "int"
+      }
+    }
+  },
+  "winRate": "{percent}% won",
+  "@winRate": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "noPlayedMatches": "No played matches yet.",
+  "matchWon": "Won {score}",
+  "@matchWon": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "matchLost": "Lost {score}",
+  "@matchLost": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "noResult": "No result",
+  "levelStepBase": "{band} low",
+  "@levelStepBase": {
+    "placeholders": {
+      "band": {
+        "type": "String"
+      }
+    }
+  },
+  "levelStepFull": "{band} mid",
+  "@levelStepFull": {
+    "placeholders": {
+      "band": {
+        "type": "String"
+      }
+    }
+  },
+  "levelStepHigh": "{band} high",
+  "@levelStepHigh": {
+    "placeholders": {
+      "band": {
+        "type": "String"
+      }
+    }
+  },
+  "distanceFromYou": "{distance} from you",
+  "locationDenied": "Allow location to see how far the clubs are.",
+  "locationOff": "Turn on location to see how far the clubs are.",
+  "locationAllow": "Allow",
+  "locationSettings": "Settings",
+  "@distanceFromYou": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "locationUnavailable": "Your position can't be found right now.",
+  "gender": "Sex",
+  "male": "Man",
+  "female": "Woman",
+  "genderHint": "Needed for men's, women's and mixed matches.",
+  "genderRequired": "Choose your sex",
+  "genderMissingBody": "Matches can now be men's, women's or mixed: tell us your sex to go on.",
+  "whoPlays": "Who plays",
+  "whoPlaysHint": "Men's, women's or mixed (two men and two women): it applies to every seat.",
+  "categoryAny": "Anyone",
+  "categoryMen": "Men's",
+  "categoryWomen": "Women's",
+  "categoryMixed": "Mixed",
+  "categoryRuleMen": "Men's match: only men can join.",
+  "categoryRuleWomen": "Women's match: only women can join.",
+  "categoryRuleMixed": "Mixed match: two men and two women, and the seats for you are taken.",
+  "categoryChanged": "Category updated",
+  "categoryConflict": "The players already in don't fit this choice.",
+  "guestGenderNeeded": "choose the guest's sex",
+  "playingSide": "Playing side",
+  "sideRight": "Right",
+  "sideLeft": "Left",
+  "sideBoth": "Both",
+  "sideUnspecified": "Not said",
+  "wantedSide": "Looking for",
+  "wantedSideHint": "The side of the court missing: shown in open matches, but anyone can join.",
+  "anySide": "Any side",
+  "wantedSideChanged": "Updated",
+  "lookingForSide": "Looking for: {side}",
+  "sideHint": "They are looking for a {side} side player: you can still join.",
+  "@lookingForSide": {
+    "placeholders": {
+      "side": {
+        "type": "String"
+      }
+    }
+  },
+  "@sideHint": {
+    "placeholders": {
+      "side": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyPolicy": "Privacy policy",
+  "registerPrivacyNotice": "By signing up you confirm you have read the privacy policy",
+  "deleteAccount": "Delete account",
+  "deleteAccountConfirm": "Permanently delete your account?",
+  "deleteAccountConfirmBody": "This happens at once and cannot be undone.",
+  "deleteAccountGoneTitle": "What is deleted",
+  "deleteAccountGone": "Account, profile, photo, cards, club links, opinions given and received, invitations, devices and preferences. You also leave the future matches you are in.",
+  "deleteAccountStaysTitle": "What stays, without your name",
+  "deleteAccountStays": "Matches played, results, club payments and the messages you wrote: they stay for clubs and other players, with \"Giocatore eliminato\" in place of your name.",
+  "deleteAccountBlocked": "First you need to settle these matches:",
+  "deleteAccountBlockOrganizer": "You organize it: cancel it or contact the club.",
+  "deleteAccountBlockTooLate": "It's too close to leave alone: contact the club.",
+  "deleteAccountWrongPassword": "Wrong password",
+  "clubCourts": "{count, plural, =1{1 court} other{{count} courts}}",
+  "@clubCourts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clubCoveredCourts": "{count} indoor",
+  "@clubCoveredCourts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "findClubsWelcomeTitle": "Welcome to NopQueue!",
+  "findClubsWelcomeBody": "To book courts and join matches, link to your club: find it in the list and tap Link.",
+  "myDocuments": "My documents",
+  "myDocumentsHint": "Medical certificate, identity document…",
+  "documentsCount": "{count, plural, =1{1 document} other{{count} documents}}",
+  "@documentsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "documentsMissingFor": "Missing for {clubs}",
+  "@documentsMissingFor": {
+    "placeholders": {
+      "clubs": {
+        "type": "String"
+      }
+    }
+  },
+  "documentsMissingTitle": "{club}: a document is missing",
+  "@documentsMissingTitle": {
+    "placeholders": {
+      "club": {
+        "type": "String"
+      }
+    }
+  },
+  "documentsMissingBody": "You can't book or join matches there until you upload it. Tap to fix it.",
+  "documentsRequiredError": "A document the club requires is missing, rejected or expires before the match. Check Profile → My documents.",
+  "documentsRequiredPlayerError": "This player is missing a document the club requires for that day.",
+  "uploadDocument": "Upload a document",
+  "clubRequirements": "What your clubs ask for",
+  "yourDocuments": "Your documents",
+  "noDocuments": "No documents yet.",
+  "documentsPrivacyNote": "Your documents are private: a club sees only the types it asks for, and only while you are linked to it. Medical certificates are health data.",
+  "clubBlockedByDocuments": "You can't book here: a required document is missing",
+  "clubDocumentsOk": "You're in order",
+  "docLevelRequired": "Required",
+  "docLevelOptional": "Optional",
+  "rejectedBecause": "Reason: {reason}",
+  "@rejectedBecause": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "stateApproved": "Approved",
+  "statePending": "Being checked",
+  "stateMissing": "Missing",
+  "stateExpired": "Expired",
+  "stateRejected": "Rejected",
+  "docMedical": "Medical certificate (non-competitive)",
+  "docCompetitiveMedical": "Medical certificate (competitive)",
+  "docIdentity": "Identity document",
+  "docOther": "Other document",
+  "noExpiry": "No expiry",
+  "expiresOn": "Expires on {date}",
+  "@expiresOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "expiredOn": "Expired on {date}",
+  "@expiredOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "viewDocument": "View",
+  "replaceDocument": "Upload a new one",
+  "changeExpiry": "Change expiry date",
+  "deleteDocument": "Delete document",
+  "deleteDocumentConfirm": "The document and its file are deleted. Clubs that require it will stop you booking.",
+  "delete": "Delete",
+  "documentSaved": "Document saved",
+  "documentType": "Type",
+  "documentDescription": "What it is",
+  "chooseExpiry": "Choose the expiry date",
+  "chooseExpiryOptional": "Expiry date (optional)",
+  "documentFile": "File (PDF or photo, up to 10 MB)",
+  "pickPdf": "PDF",
+  "fileTooLarge": "The file is larger than 10 MB.",
+  "healthDataConsent": "I agree that NopQueue processes this certificate (health data) and shows it to the clubs that ask for it, to check that I can play.",
+  "notifyDocuments": "Documents",
+  "notifyDocumentsHint": "A document is about to expire, a club checked it",
+  "announcement": "Announcement",
+  "announcementEdited": "edited",
+  "announcementGone": "Announcement not available",
+  "announcementGoneBody": "The club may have deleted it.",
+  "readMore": "Read",
+  "linkOpenFailed": "Couldn't open the link."
+}
