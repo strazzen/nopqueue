@@ -1,19 +1,20 @@
+import { NopQueueLogo, NopQueueMark } from "@/components/brand/nopqueue-logo";
 import { cn } from "@/lib/cn";
 
 /**
  * BrandMark — the compact inline lockup used in the sidebar brand row and
  * any surface that needs a sub-header-sized reference to the product.
  *
- * Matches the dashboard's brand treatment: the NopQueue logo paired with the
- * "NOPQUEUE" wordmark and a small "Admin" sub-label.
+ * Matches the dashboard's brand treatment: the NopQueue mark paired with the
+ * "NopQueue" wordmark and a small "Admin" sub-label.
  */
 export function BrandMark({ className }: { className?: string }) {
   return (
     <div className={cn("inline-flex select-none items-center gap-2.5", className)}>
-      <img src="/nopqueue-logo.png" alt="" aria-hidden className="size-8 shrink-0 object-contain" />
+      <NopQueueMark className="size-8 shrink-0" />
       <div className="flex flex-col">
         <span className="whitespace-nowrap font-display text-[15px] font-bold leading-none tracking-tight text-[var(--color-foreground)]">
-          NOPQUEUE
+          NopQueue
         </span>
         <span className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-[oklch(from_var(--color-muted-foreground)_l_c_h_/_0.7)]">
           Admin
@@ -25,20 +26,13 @@ export function BrandMark({ className }: { className?: string }) {
 
 /**
  * BrandMarkXL — splash version for the Login page. Leads with the NopQueue logo
- * + "NOPQUEUE" wordmark, then a display monogram and a one-line system blurb.
+ * + "NopQueue" wordmark, then a display monogram and a one-line system blurb.
  */
 export function BrandMarkXL({ className }: { className?: string }) {
   return (
     <div className={cn("space-y-3", className)}>
       <div className="flex items-center gap-2.5">
-        <img
-          src="/nopqueue-logo.png"
-          alt="NopQueue"
-          className="size-8 object-contain"
-        />
-        <span className="font-display text-[18px] font-semibold tracking-tight text-[var(--color-foreground)]">
-          NOPQUEUE
-        </span>
+        <NopQueueLogo className="h-8" />
         <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-[var(--color-muted-foreground)]">
           · platform admin
         </span>

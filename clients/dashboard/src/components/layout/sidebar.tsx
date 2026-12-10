@@ -1,3 +1,4 @@
+import { NopQueueMark } from "@/components/brand/nopqueue-logo";
 import { useCallback, useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { useInboxUnread } from "@/pages/messages/use-inbox-unread";
@@ -92,11 +93,11 @@ export function Sidebar() {
         )}
       >
         <div className={cn("flex items-center", collapsed ? "" : "gap-2.5")}>
-          <img src="/nopqueue-logo.png" alt="" aria-hidden className="size-8 shrink-0 object-contain" />
+          <NopQueueMark className="size-8 shrink-0" />
           {!collapsed && (
             <div className="flex flex-col">
               <span className="whitespace-nowrap font-display text-[15px] font-bold leading-none tracking-tight text-[var(--color-foreground)]">
-                NOPQUEUE
+                NopQueue
               </span>
               <span className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-[oklch(from_var(--color-muted-foreground)_l_c_h_/_0.7)]">
                 {t("chrome.appName")}

@@ -1,3 +1,4 @@
+import { NopQueueLogo } from "@/components/brand/nopqueue-logo";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ShieldCheck } from "lucide-react";
@@ -5,7 +6,7 @@ import { ShieldCheck } from "lucide-react";
 // ────────────────────────────────────────────────────────────────────────
 // AuthShell — calm centered-card chrome for unauthenticated pages
 // (forgot-password, reset-password, confirm-email). Mirrors login.tsx's
-// dentalOS vocabulary: atmospheric rose+saffron orbs, Outfit "NOPQUEUE"
+// dentalOS vocabulary: atmospheric rose+saffron orbs, NopQueue logo
 // brand lockup, warm-paper card with backdrop blur. No parallax, no
 // brackets, no graph paper, no dialog-script eyebrow.
 // ────────────────────────────────────────────────────────────────────────
@@ -68,14 +69,7 @@ export function AuthShell({
         {/* Brand lockup — NopQueue logo + Outfit wordmark + caption */}
         <div className="mb-8 flex flex-col items-center">
           <div className="flex items-center gap-2.5">
-            <img
-              src="/nopqueue-logo.png"
-              alt="NopQueue"
-              className="size-11 object-contain"
-            />
-            <span className="font-display text-[28px] font-semibold tracking-tight text-[var(--color-foreground)]">
-              NOPQUEUE
-            </span>
+            <NopQueueLogo className="h-14" />
           </div>
           <div className="mt-3 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[oklch(from_var(--color-muted-foreground)_l_c_h_/_0.7)]">
             <span aria-hidden className="h-px w-6 bg-[var(--color-border)]" />

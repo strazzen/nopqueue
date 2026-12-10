@@ -1,3 +1,4 @@
+import { NopQueueMark } from "@/components/brand/nopqueue-logo";
 import {
   createContext,
   useCallback,
@@ -102,10 +103,10 @@ export function MobileNavRoot() {
 
         {/* Brand row — matches Topbar height */}
         <div className="flex h-14 shrink-0 items-center gap-2.5 border-b border-[var(--color-border)] px-4">
-          <img src="/nopqueue-logo.png" alt="" aria-hidden className="h-7 w-7 shrink-0 object-contain" />
+          <NopQueueMark className="h-7 w-7 shrink-0" />
           <div className="flex flex-col">
             <span className="whitespace-nowrap font-display text-[15px] font-bold leading-none tracking-tight text-[var(--color-foreground)]">
-              NOPQUEUE
+              NopQueue
             </span>
             <span className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-[oklch(from_var(--color-muted-foreground)_l_c_h_/_0.7)]">
               {t("chrome.appName")}

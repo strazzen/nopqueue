@@ -92,10 +92,10 @@ export const DEMO_ACCOUNT_GROUPS: Array<{
   {
     tenant: "acme",
     tenantLabel: "Acme Corp",
-    blurb: "padel club · courts, hours, prices",
+    blurb: "clinic · sites, services, desks",
     accounts: [
       acme("admin@acme.com", "Acme", "Admin", "tenant-admin", "Tenant administrator — full access"),
-      acme("manager@acme.com", "Maya", "Lin", "manager", "Courts, schedule, prices + tickets, read-only users"),
+      acme("manager@acme.com", "Maya", "Lin", "manager", "Sites, services, desks + tickets, read-only users"),
       acme("support@acme.com", "Sam", "Rivera", "support", "Tickets only — support agent"),
       acme("alice@acme.com", "Alice", "Nguyen", "basic", "Default member"),
       acme("bob@acme.com", "Bob", "Patel", "basic", "Default member"),

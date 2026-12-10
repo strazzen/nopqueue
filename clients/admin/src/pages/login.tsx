@@ -1,3 +1,4 @@
+import { NopQueueLogo } from "@/components/brand/nopqueue-logo";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import {
@@ -116,18 +117,11 @@ export function LoginPage() {
           {/* ── Brand lockup — same as dashboard AuthShell ─────────────── */}
           <div className="mb-8 flex flex-col items-center">
             <div className="flex items-center gap-2.5">
-              <img
-                src="/nopqueue-logo.png"
-                alt="NopQueue"
-                className="size-11 object-contain"
-              />
-              <span className="font-display text-[28px] font-semibold tracking-tight text-[var(--color-foreground)]">
-                NOPQUEUE
-              </span>
+              <NopQueueLogo className="h-14" />
             </div>
             <div className="mt-3 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[oklch(from_var(--color-muted-foreground)_l_c_h_/_0.7)]">
               <span aria-hidden className="h-px w-6 bg-[var(--color-border)]" />
-              <span>Club like a social · Admin</span>
+              <span>Queues without the wait · Admin</span>
               <span aria-hidden className="h-px w-6 bg-[var(--color-border)]" />
             </div>
           </div>
@@ -298,7 +292,7 @@ export function LoginPage() {
             <span>Encrypted in transit · JWT-secured session</span>
           </div>
           <p className="mt-4 text-center text-[10px] font-medium uppercase tracking-wider text-[oklch(from_var(--color-muted-foreground)_l_c_h_/_0.5)]">
-            NOPQUEUE Administration
+            NopQueue Administration
           </p>
         </div>
       </div>

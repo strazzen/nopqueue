@@ -1,3 +1,4 @@
+import { NopQueueMark } from "@/components/brand/nopqueue-logo";
 import {
   createContext,
   useCallback,
@@ -96,8 +97,8 @@ export function MobileNavRoot() {
         {/* Brand row — matches Topbar height so the drawer top aligns
             with the rest of the chrome. */}
         <div className="flex h-14 shrink-0 items-center gap-2.5 border-b border-[var(--color-border)] px-4">
-          <img src="/nopqueue-logo.png" alt="" aria-hidden className="h-7 w-7 shrink-0 object-contain" />
-          <span className="font-semibold tracking-tight">NOPQUEUE</span>
+          <NopQueueMark className="h-7 w-7 shrink-0" />
+          <span className="font-semibold tracking-tight">NopQueue</span>
         </div>
 
         <SidebarNavBody

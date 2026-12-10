@@ -1,3 +1,4 @@
+import { NopQueueLogo } from "@/components/brand/nopqueue-logo";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { AlertCircle, ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
@@ -84,18 +85,11 @@ export function ConfirmEmailPage() {
         {/* Brand lockup */}
         <div className="mb-8 flex flex-col items-center">
           <div className="flex items-center gap-2.5">
-            <img
-              src="/nopqueue-logo.png"
-              alt="NopQueue"
-              className="size-11 object-contain"
-            />
-            <span className="font-display text-[28px] font-semibold tracking-tight text-[var(--color-foreground)]">
-              NOPQUEUE
-            </span>
+            <NopQueueLogo className="h-14" />
           </div>
           <div className="mt-3 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[oklch(from_var(--color-muted-foreground)_l_c_h_/_0.7)]">
             <span aria-hidden className="h-px w-6 bg-[var(--color-border)]" />
-            <span>Club like a social</span>
+            <span>Queues without the wait</span>
             <span aria-hidden className="h-px w-6 bg-[var(--color-border)]" />
           </div>
         </div>
