@@ -29,7 +29,9 @@ public enum TicketSource
     Kiosk = 0,
     App = 1,
     Desk = 2,
-    Appointment = 3
+    Appointment = 3,
+    /// <summary>From the web page of the site's QR code (no app, no account).</summary>
+    Qr = 4
 }
 
 /// <summary>A desk ("Sportello") or a room ("Ambulatorio"): changes only how boards and voice name it.</summary>

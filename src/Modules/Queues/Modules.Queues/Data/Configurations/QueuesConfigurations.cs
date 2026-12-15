@@ -17,7 +17,9 @@ public sealed class SiteConfiguration : IEntityTypeConfiguration<Site>
         builder.Property(x => x.Address).HasMaxLength(Site.MaxAddressLength);
         builder.Property(x => x.City).HasMaxLength(Site.MaxCityLength);
         builder.Property(x => x.TimeZoneId).IsRequired().HasMaxLength(64);
+        builder.Property(x => x.QrCode).HasMaxLength(Site.QrCodeLength);
         builder.HasIndex(x => x.TenantId);
+        builder.HasIndex(x => x.QrCode).IsUnique().HasFilter("\"QrCode\" IS NOT NULL");
     }
 }
 
@@ -107,6 +109,8 @@ public sealed class TicketConfiguration : IEntityTypeConfiguration<Ticket>
         builder.HasIndex(x => new { x.SiteId, x.Day });
         builder.HasIndex(x => new { x.VisitorUserId, x.Status });
         builder.HasIndex(x => x.AppointmentId).IsUnique().HasFilter("\"AppointmentId\" IS NOT NULL");
+        builder.Property(x => x.WebKeyHash).HasMaxLength(64);
+        builder.HasIndex(x => x.WebKeyHash).IsUnique().HasFilter("\"WebKeyHash\" IS NOT NULL");
     }
 }
 

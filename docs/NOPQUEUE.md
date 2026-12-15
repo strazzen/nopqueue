@@ -4,7 +4,7 @@ Gestione delle code di attesa per strutture (sanitarie e non): totem, sportelli,
 gli utenti. Questo documento raccoglie decisioni, regole di dominio e insidie, per riprendere il lavoro da
 qualsiasi PC o sessione. Convenzioni generali del kit in [`AGENTS.md`](../AGENTS.md).
 
-Ultimo aggiornamento: 2026-12-09 · Repository GitHub: [`strazzen/nopqueue`](https://github.com/strazzen/nopqueue), branch `main`.
+Ultimo aggiornamento: 2026-12-14 · Repository GitHub: [`strazzen/nopqueue`](https://github.com/strazzen/nopqueue), branch `main`.
 
 ## Base tecnica
 
@@ -78,7 +78,7 @@ usa sempre il DB condiviso, `QueuesAccess` decide chi chiama (staff → tenant d
 - Codici di errore 409 per le app: `queues.service.closed`, `queues.remote.disabled`, `queues.remote.distance`,
   `queues.ticket.duplicate`, `queues.counter.busy`, `queues.counter.closed`; appuntamenti:
   `queues.appointment.slot_taken`, `.too_far_ahead`, `.limit`, `.not_booked`, `.cancel_too_late`,
-  `queues.checkin.too_early`, `.too_late`, `.unavailable`.
+  `queues.checkin.too_early`, `.too_late`, `.unavailable`; QR: `queues.qr.disabled`, `queues.qr.distance`.
 - Gli enum viaggiano come **testo** sia in REST sia su SignalR (`JsonStringEnumConverter` sugli enum dei Contracts:
   senza, SignalR li mandava come numeri).
 
@@ -154,6 +154,42 @@ Package `app.nopqueue.board`, Flutter 3.50 / Dart 3.14. Vedi [`clients/board/REA
 - **Eliminazione account**: gli appuntamenti futuri si annullano (lo slot si libera), i passati restano anonimi.
 - Il tabellone intitola il riquadro "Agli sportelli", "Negli ambulatori" o "Sportelli e ambulatori" secondo cosa chiama.
 
+### QR code della sede (fatto il 2026-12-14)
+
+Per chi non può o non vuole installare l'app: un **QR code fisso per sede**, stampato e affisso, apre una pagina web dove
+si prende il numero dal browser e lo si segue fino alla chiamata. Niente account e niente dati personali.
+
+![Pagina del QR sul telefono](img/qr-telefono.png)
+
+- **Sede**: `Site.QrCode` (16 caratteri, stesso alfabeto senza caratteri ambigui, indice unico) e `QrEnabled`. Il QR
+  **non scade**. Si può **spegnere e riaccendere** mantenendo lo stesso codice, oppure generare un **nuovo codice**: il
+  vecchio smette subito di funzionare e i cartelli vanno ristampati. Per accenderlo servono le **coordinate** della sede,
+  che finché il QR è acceso non si possono togliere.
+- **Servizio**: interruttore `AllowQr` ("numero dal QR"), separato da "numero dall'app"; valgono le fasce orarie.
+- **Posizione**: il browser chiede la posizione; il numero si dà solo entro il **raggio di presenza** dell'azienda
+  (`CheckInRadiusMeters`, lo stesso del check-in dall'app, default 300 m), allargato dell'accuratezza dichiarata dal
+  telefono fino a **150 m** al massimo (al chiuso la posizione è imprecisa). Senza permesso la pagina spiega di usare il
+  totem o lo sportello.
+- **Priorità**: normale o prioritario, come al totem; urgente solo dallo sportello.
+- **Ticket** `Source = Qr`, anonimo come quello del totem. Il telefono riceve una **chiave segreta** (32 byte) che tiene
+  nel browser (`localStorage`): inquadrando di nuovo il QR rivede lo stesso numero invece di prenderne un altro. Nel DB
+  c'è solo l'hash SHA-256 (`Ticket.WebKeyHash`).
+- **Pagina** (`/q/{codice}` nella dashboard, pubblica): numero grande, servizio e stato (in attesa, **"Tocca a te! Vai a
+  Sportello 3"**, in servizio, concluso, non presentato, annullato). Alla chiamata e a ogni **richiamo**: suono (Web Audio,
+  sbloccato dal tocco su "Prendi il numero"; dopo una ricarica c'è un pulsante "attiva suono") e vibrazione, una volta
+  sola per chiamata. Schermo tenuto acceso (Wake Lock) dove il browser lo consente. A telefono bloccato il browser non
+  può avvisare: la pagina chiede di tenerla aperta.
+- **Tempo reale**: la pagina si collega all'hub dei tabelloni con la chiave (`?ticket=<chiave>`), entra solo nel gruppo
+  `site:{id}` e a ogni evento ricarica il suo numero (gli eventi non portano dati personali); in più ricarica ogni 30 s.
+  Così molti telefoni sul Wi-Fi della struttura (stesso IP) restano sotto il limite di richieste per IP (300/min).
+- **API**: staff `PUT /sites/{id}/qr` { enabled }, `POST /sites/{id}/qr/new-code` (`Queues.Setup.Manage`), `SiteDto`
+  porta `QrEnabled`/`QrCode`, `QueueServiceDto` e i comandi del servizio `AllowQr`; anonime `GET /web/sites/{codice}`,
+  `POST /web/sites/{codice}/tickets`, `GET /web/ticket` (header `X-Ticket-Key`).
+- **Dashboard**: pagina **Code → QR code** (`/queues/qr`): per ogni sede interruttore del QR, anteprima, link, servizi
+  abilitati, nuovo codice; **cartello A4** da stampare (`/queues/qr/{sede}/print`). Il link del QR usa l'indirizzo della
+  dashboard da cui si stampa: in produzione va stampato dal dominio pubblico.
+- La chiusura del giorno annulla anche i numeri del QR rimasti aperti; la conservazione li cancella come gli altri.
+
 ### Chiamata del medico (deciso il 2026-12-07, da realizzare)
 
 - **Chiamata**: la fa il responsabile dell'ambulatorio in quel momento (il medico) con un pulsante **fisico** (Wi-Fi,
@@ -188,17 +224,20 @@ Package `app.nopqueue.board`, Flutter 3.50 / Dart 3.14. Vedi [`clients/board/REA
 - Flutter web per provare il tabellone in un browser: `flutter build web --no-web-resources-cdn` (senza, CanvasKit si
   scarica da un CDN e la pagina resta bianca dove non è raggiungibile).
 
-## Stato dei test (2026-12-09, in locale)
+## Stato dei test (2026-12-14, in locale)
 
-- .NET: build 0 errori/0 avvisi; unit test tutti verdi (Queues 32, Visitors 10, Identity 312, Architecture 51 e gli altri
+- .NET: build 0 errori/0 avvisi; unit test tutti verdi (Queues 43, Visitors 10, Identity 312, Architecture 51 e gli altri
   moduli del kit). **Integration.Tests** (Testcontainers) qui non partono: Docker funziona (`dockerd` va avviato a mano
   nel container), Postgres e Valkey si scaricano, ma l'immagine `minio/minio` non è scaricabile da Docker Hub e quay.io
   non è raggiungibile. Sul PC con Docker Desktop dovrebbero girare; altrimenti va cambiata l'immagine in
   `src/Tests/Integration.Tests/Infrastructure/FshWebApplicationFactory.cs`.
-- Prove end-to-end sull'API locale: Visitors (profilo, collegamento, eliminazione) e appuntamenti (50 controlli più la
-  prova di concorrenza), script in scratchpad non versionati.
-- React: admin lint 0 errori, build ok, Playwright 109/109; dashboard lint 0 errori, build ok, Playwright 151/152 (il test
-  "View roadmap" del kit fallisce a intermittenza in parallelo, da solo passa).
+- Prove end-to-end sull'API locale: Visitors (profilo, collegamento, eliminazione), appuntamenti (50 controlli più la
+  prova di concorrenza), QR code (31 controlli sull'API più la prova nel browser con posizione simulata: pagina dello
+  staff, cartello, numero dal telefono, chiamata arrivata in meno di 1 s via hub, richiamo, telefono lontano, posizione
+  negata), script in scratchpad non versionati.
+- React: admin lint 0 errori, build ok, Playwright 109/109; dashboard lint 0 errori, build ok, Playwright 156/157 (5 nuovi
+  in `tests/queues/qr.spec.ts`; il test "View roadmap" del kit fallisce anche senza modifiche: qui il proxy blocca
+  `github.githubassets.com`).
 - Flutter: board analyze pulito, 3 test; prova dal vivo nel browser (build web) con abbinamento, check-in al totem e
   chiamata dell'ambulatorio. players: 43 test verdi ma è l'app di Klubo (vedi sopra).
 - Playwright dei progetti React è fissato a 1.60: in questo ambiente si usa il Chromium in `/opt/pw-browsers` con una

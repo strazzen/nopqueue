@@ -7,12 +7,13 @@ namespace FSH.Modules.Queues.Services;
 internal static class QueueMappings
 {
     public static SiteDto ToDto(this Site s) =>
-        new(s.Id, s.Name, s.Address, s.City, s.Latitude, s.Longitude, s.TimeZoneId, s.RemoteRadiusKm, s.IsActive);
+        new(s.Id, s.Name, s.Address, s.City, s.Latitude, s.Longitude, s.TimeZoneId, s.RemoteRadiusKm, s.IsActive,
+            s.QrEnabled, s.QrCode);
 
     public static QueueServiceDto ToDto(this QueueService s) =>
         new(s.Id, s.SiteId, s.Code, s.Name, s.Description, s.AverageMinutes, s.AllowRemote, s.IsActive, s.SortOrder,
             s.Hours.OrderBy(h => h.Day == DayOfWeek.Sunday ? 7 : (int)h.Day).ThenBy(h => h.Start)
-                .Select(h => new ServiceHoursDto(h.Day, h.Start, h.End)).ToList());
+                .Select(h => new ServiceHoursDto(h.Day, h.Start, h.End)).ToList(), s.AllowQr);
 
     public static CounterDto ToDto(this Counter c) =>
         new(c.Id, c.SiteId, c.Name, c.Kind, c.IsActive, c.IsOpen, c.SortOrder, c.ServiceIds);

@@ -10,6 +10,7 @@ using FSH.Modules.Queues.Features.v1.Devices;
 using FSH.Modules.Queues.Features.v1.Setup;
 using FSH.Modules.Queues.Features.v1.Stats;
 using FSH.Modules.Queues.Features.v1.Visitor;
+using FSH.Modules.Queues.Features.v1.Web;
 using FSH.Modules.Queues.Jobs;
 using FSH.Modules.Queues.Realtime;
 using FSH.Modules.Queues.Services;
@@ -80,6 +81,8 @@ public sealed class QueuesModule : IModule
         group.MapListSitesEndpoint();
         group.MapCreateSiteEndpoint();
         group.MapUpdateSiteEndpoint();
+        group.MapSetSiteQrEndpoint();
+        group.MapIssueSiteQrCodeEndpoint();
         group.MapListServicesEndpoint();
         group.MapCreateServiceEndpoint();
         group.MapUpdateServiceEndpoint();
@@ -142,6 +145,11 @@ public sealed class QueuesModule : IModule
 
         // Stats
         group.MapGetQueueStatsEndpoint();
+
+        // QR page (anonymous: the printed QR code of the site)
+        group.MapGetWebSiteEndpoint();
+        group.MapIssueWebTicketEndpoint();
+        group.MapGetWebTicketEndpoint();
 
         endpoints.MapHub<BoardHub>(BoardHub.Path).AllowAnonymous();
 

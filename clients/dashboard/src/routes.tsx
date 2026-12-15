@@ -113,6 +113,9 @@ const GroupDetailPage = lazyNamed(
 );
 const MyFilesPage = lazyNamed(() => import("@/pages/files/my-files"), "MyFilesPage");
 const ChatPage = lazyNamed(() => import("@/pages/chat/chat-page"), "ChatPage");
+const QrCodesPage = lazyNamed(() => import("@/pages/queues/qr-codes"), "QrCodesPage");
+const QrPosterPage = lazyNamed(() => import("@/pages/queues/qr-poster"), "QrPosterPage");
+const WebTicketPage = lazyNamed(() => import("@/pages/queues/web-ticket"), "WebTicketPage");
 
 /**
  * RouteFallback — what shows while a lazy chunk is downloading. Mirrors
@@ -190,9 +193,17 @@ export const router = createBrowserRouter([
     errorElement: <RouteError />,
   },
   {
+    // Public page behind the QR code posted at a site: people without the app take a number here.
+    path: "/q/:code",
+    element: withSuspense(<WebTicketPage />),
+    errorElement: <RouteError />,
+  },
+  {
     element: <ProtectedRoute />,
     errorElement: <RouteError />,
     children: [
+      // The printable poster of a site's QR code: signed in, but without the app shell.
+      { path: "queues/qr/:siteId/print", element: withSuspense(<QrPosterPage />) },
       {
         element: <AppShell />,
         errorElement: <RouteError />,
@@ -207,6 +218,7 @@ export const router = createBrowserRouter([
           { path: "system/trash", element: withSuspense(<TrashPage />) },
           { path: "system/sessions", element: withSuspense(<SessionsPage />) },
           { path: "files", element: withSuspense(<MyFilesPage />) },
+          { path: "queues/qr", element: withSuspense(<QrCodesPage />) },
           { path: "chat", element: withSuspense(<ChatPage />) },
           { path: "chat/:channelId", element: withSuspense(<ChatPage />) },
           { path: "courts", element: withSuspense(<CourtsPage />) },

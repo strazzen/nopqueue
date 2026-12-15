@@ -24,6 +24,8 @@ public sealed class QueueService : AggregateRoot<Guid>, IGlobalEntity
     public int AverageMinutes { get; private set; }
     /// <summary>Visitors may take a ticket from the app (still within the site radius and hours).</summary>
     public bool AllowRemote { get; private set; }
+    /// <summary>Visitors may take a ticket from the web page of the site's QR (still within hours and at the site).</summary>
+    public bool AllowQr { get; private set; }
     public bool IsActive { get; private set; }
     public int SortOrder { get; private set; }
     public IReadOnlyCollection<ServiceHours> Hours => _hours;
@@ -31,15 +33,16 @@ public sealed class QueueService : AggregateRoot<Guid>, IGlobalEntity
     private QueueService() { }
 
     public static QueueService Create(string tenantId, Guid siteId, string code, string name, string? description,
-        int averageMinutes, bool allowRemote, int sortOrder)
+        int averageMinutes, bool allowRemote, int sortOrder, bool allowQr = false)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(tenantId);
         var service = new QueueService { Id = Guid.CreateVersion7(), TenantId = tenantId, SiteId = siteId };
-        service.Update(code, name, description, averageMinutes, allowRemote, sortOrder, true);
+        service.Update(code, name, description, averageMinutes, allowRemote, sortOrder, true, allowQr);
         return service;
     }
 
-    public void Update(string code, string name, string? description, int averageMinutes, bool allowRemote, int sortOrder, bool isActive)
+    public void Update(string code, string name, string? description, int averageMinutes, bool allowRemote, int sortOrder, bool isActive,
+        bool allowQr = false)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(code);
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
@@ -52,6 +55,7 @@ public sealed class QueueService : AggregateRoot<Guid>, IGlobalEntity
         Description = string.IsNullOrWhiteSpace(description) ? null : description.Trim();
         AverageMinutes = averageMinutes;
         AllowRemote = allowRemote;
+        AllowQr = allowQr;
         SortOrder = sortOrder;
         IsActive = isActive;
     }

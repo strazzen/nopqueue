@@ -352,6 +352,9 @@ namespace NopQueue.Migrations.PostgreSQL.Queues
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
+                    b.Property<bool>("AllowQr")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("AllowRemote")
                         .HasColumnType("boolean");
 
@@ -490,6 +493,13 @@ namespace NopQueue.Migrations.PostgreSQL.Queues
                         .HasMaxLength(120)
                         .HasColumnType("character varying(120)");
 
+                    b.Property<string>("QrCode")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<bool>("QrEnabled")
+                        .HasColumnType("boolean");
+
                     b.Property<double?>("RemoteRadiusKm")
                         .HasColumnType("double precision");
 
@@ -504,6 +514,10 @@ namespace NopQueue.Migrations.PostgreSQL.Queues
                         .HasColumnType("character varying(64)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("QrCode")
+                        .IsUnique()
+                        .HasFilter("\"QrCode\" IS NOT NULL");
 
                     b.HasIndex("TenantId");
 
@@ -594,6 +608,10 @@ namespace NopQueue.Migrations.PostgreSQL.Queues
                     b.Property<Guid?>("VisitorUserId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("WebKeyHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("AppointmentId")
@@ -604,6 +622,10 @@ namespace NopQueue.Migrations.PostgreSQL.Queues
                         .IsUnique()
                         .HasDatabaseName("UX_Tickets_ActivePerCounter")
                         .HasFilter("\"Status\" IN (1, 2)");
+
+                    b.HasIndex("WebKeyHash")
+                        .IsUnique()
+                        .HasFilter("\"WebKeyHash\" IS NOT NULL");
 
                     b.HasIndex("SiteId", "Day");
 

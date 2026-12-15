@@ -52,6 +52,41 @@ public sealed class UpdateSiteCommandHandler(QueueEngine engine, QueuesDbContext
     }
 }
 
+public sealed class SetSiteQrCommandHandler(QueueEngine engine, QueuesDbContext db, QueuesAccess access) : ICommandHandler<SetSiteQrCommand, SiteDto>
+{
+    public async ValueTask<SiteDto> Handle(SetSiteQrCommand command, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        Site site = await engine.RequireSiteAsync(access.RequireCompanyId(), command.SiteId, cancellationToken).ConfigureAwait(false);
+        if (command.Enabled) site.EnableQr();
+        else site.DisableQr();
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return site.ToDto();
+    }
+}
+
+public sealed class IssueSiteQrCodeCommandHandler(QueueEngine engine, QueuesDbContext db, QueuesAccess access) : ICommandHandler<IssueSiteQrCodeCommand, SiteDto>
+{
+    public async ValueTask<SiteDto> Handle(IssueSiteQrCodeCommand command, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        Site site = await engine.RequireSiteAsync(access.RequireCompanyId(), command.SiteId, cancellationToken).ConfigureAwait(false);
+        site.RenewQr();
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return site.ToDto();
+    }
+}
+
+public sealed class SetSiteQrCommandValidator : AbstractValidator<SetSiteQrCommand>
+{
+    public SetSiteQrCommandValidator() => RuleFor(x => x.SiteId).NotEmpty();
+}
+
+public sealed class IssueSiteQrCodeCommandValidator : AbstractValidator<IssueSiteQrCodeCommand>
+{
+    public IssueSiteQrCodeCommandValidator() => RuleFor(x => x.SiteId).NotEmpty();
+}
+
 public sealed class CreateSiteCommandValidator : AbstractValidator<CreateSiteCommand>
 {
     public CreateSiteCommandValidator()
@@ -116,5 +151,28 @@ public static class UpdateSiteEndpoint
                 })
             .WithName("UpdateQueueSite")
             .WithSummary("Company: change a site")
+            .RequirePermission(QueuesPermissions.Setup.Manage);
+}
+
+public static class SetSiteQrEndpoint
+{
+    internal static RouteHandlerBuilder MapSetSiteQrEndpoint(this IEndpointRouteBuilder endpoints) =>
+        endpoints.MapPut("/sites/{siteId:guid}/qr", async (Guid siteId, SetSiteQrCommand command, IMediator mediator, CancellationToken ct) =>
+                {
+                    ArgumentNullException.ThrowIfNull(command);
+                    return TypedResults.Ok(await mediator.Send(command with { SiteId = siteId }, ct));
+                })
+            .WithName("SetQueueSiteQr")
+            .WithSummary("Company: switch the site's QR code (numbers from the web page) on or off")
+            .RequirePermission(QueuesPermissions.Setup.Manage);
+}
+
+public static class IssueSiteQrCodeEndpoint
+{
+    internal static RouteHandlerBuilder MapIssueSiteQrCodeEndpoint(this IEndpointRouteBuilder endpoints) =>
+        endpoints.MapPost("/sites/{siteId:guid}/qr/new-code", async (Guid siteId, IMediator mediator, CancellationToken ct) =>
+                TypedResults.Ok(await mediator.Send(new IssueSiteQrCodeCommand(siteId), ct)))
+            .WithName("IssueQueueSiteQrCode")
+            .WithSummary("Company: a new QR code for the site (the printed posters must be replaced)")
             .RequirePermission(QueuesPermissions.Setup.Manage);
 }

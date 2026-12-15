@@ -37,7 +37,7 @@ public sealed class CreateServiceCommandHandler(QueueEngine engine, QueuesDbCont
         string code = command.Code.Trim().ToUpperInvariant();
         await ServiceCodes.EnsureFreeAsync(db, site.Id, code, null, cancellationToken).ConfigureAwait(false);
         var service = QueueService.Create(site.TenantId, site.Id, code, command.Name, command.Description,
-            command.AverageMinutes, command.AllowRemote, command.SortOrder);
+            command.AverageMinutes, command.AllowRemote, command.SortOrder, command.AllowQr);
         db.Services.Add(service);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return service.Id;
@@ -52,7 +52,7 @@ public sealed class UpdateServiceCommandHandler(QueueEngine engine, QueuesDbCont
         QueueService service = await engine.RequireServiceAsync(access.RequireCompanyId(), command.ServiceId, cancellationToken).ConfigureAwait(false);
         string code = command.Code.Trim().ToUpperInvariant();
         await ServiceCodes.EnsureFreeAsync(db, service.SiteId, code, service.Id, cancellationToken).ConfigureAwait(false);
-        service.Update(code, command.Name, command.Description, command.AverageMinutes, command.AllowRemote, command.SortOrder, command.IsActive);
+        service.Update(code, command.Name, command.Description, command.AverageMinutes, command.AllowRemote, command.SortOrder, command.IsActive, command.AllowQr);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return Unit.Value;
     }

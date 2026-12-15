@@ -36,6 +36,8 @@ public static class QueueErrorCodes
     public const string ServiceClosed = "queues.service.closed";
     public const string RemoteNotAllowed = "queues.remote.disabled";
     public const string TooFar = "queues.remote.distance";
+    public const string QrNotAllowed = "queues.qr.disabled";
+    public const string QrTooFar = "queues.qr.distance";
     public const string AlreadyWaiting = "queues.ticket.duplicate";
     public const string CounterBusy = "queues.counter.busy";
     public const string CounterClosed = "queues.counter.closed";

@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using FSH.Framework.Core.Domain;
 
 namespace FSH.Modules.Queues.Domain;
@@ -26,6 +27,12 @@ public sealed class Site : AggregateRoot<Guid>, IGlobalEntity
     public double? RemoteRadiusKm { get; private set; }
     public bool IsActive { get; private set; }
     public DateTime CreatedAtUtc { get; private set; }
+    /// <summary>
+    /// Secret code of the printed QR (poster at the entrance): it opens the web page where a visitor
+    /// without the app takes a number. Kept when the QR is switched off, replaced only on request.
+    /// </summary>
+    public string? QrCode { get; private set; }
+    public bool QrEnabled { get; private set; }
 
     private Site() { }
 
@@ -60,6 +67,10 @@ public sealed class Site : AggregateRoot<Guid>, IGlobalEntity
         {
             throw new QueueRuleException("Tickets from the app need the site's coordinates.");
         }
+        if (QrEnabled && latitude is null)
+        {
+            throw new QueueRuleException("The QR code checks the phone's position: switch it off before removing the site's coordinates.");
+        }
 
         Name = name.Trim();
         Address = string.IsNullOrWhiteSpace(address) ? null : address.Trim();
@@ -70,4 +81,29 @@ public sealed class Site : AggregateRoot<Guid>, IGlobalEntity
         RemoteRadiusKm = remoteRadiusKm;
         IsActive = isActive;
     }
+
+    public const int QrCodeLength = 16;
+    private const string QrAlphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+
+    /// <summary>Switches the QR on (a code is made the first time). Needs the coordinates: the page checks the phone's position.</summary>
+    public void EnableQr()
+    {
+        if (Latitude is null || Longitude is null)
+        {
+            throw new QueueRuleException("The QR code needs the site's coordinates: tickets are given only to phones at the site.");
+        }
+        QrCode ??= NewQrCode();
+        QrEnabled = true;
+    }
+
+    public void DisableQr() => QrEnabled = false;
+
+    /// <summary>A new code: the printed posters with the old one stop working.</summary>
+    public void RenewQr() => QrCode = NewQrCode();
+
+    public static string NewQrCode() =>
+        new(Enumerable.Range(0, QrCodeLength).Select(_ => QrAlphabet[RandomNumberGenerator.GetInt32(QrAlphabet.Length)]).ToArray());
+
+    public static string NormalizeQrCode(string? code) =>
+        new((code ?? string.Empty).ToUpperInvariant().Where(char.IsLetterOrDigit).ToArray());
 }

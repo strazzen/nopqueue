@@ -36,6 +36,11 @@ public sealed class Ticket : AggregateRoot<Guid>, IGlobalEntity
     /// <summary>Appointment tickets: only this room calls them (the doctor the visit was booked with).</summary>
     public Guid? AssignedCounterId { get; private set; }
     public Guid? AppointmentId { get; private set; }
+    /// <summary>
+    /// Tickets taken from the web page of the QR: SHA-256 of the secret key the phone keeps to follow
+    /// its number (the page has no account). Null for every other ticket.
+    /// </summary>
+    public string? WebKeyHash { get; private set; }
     public int RecallCount { get; private set; }
     /// <summary>The "almost your turn" push went out.</summary>
     public bool NearNotified { get; private set; }
@@ -70,6 +75,15 @@ public sealed class Ticket : AggregateRoot<Guid>, IGlobalEntity
             AssignedCounterId = assignedCounterId,
             AppointmentId = appointmentId,
         };
+    }
+
+    /// <summary>Gives a web ticket its secret key; returns the key (only its hash is stored).</summary>
+    public string AttachWebKey()
+    {
+        string key = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32))
+            .Replace('+', '-').Replace('/', '_').TrimEnd('=');
+        WebKeyHash = Device.HashToken(key);
+        return key;
     }
 
     public static string FormatNumber(string code, int sequence) => $"{code}{sequence:000}";

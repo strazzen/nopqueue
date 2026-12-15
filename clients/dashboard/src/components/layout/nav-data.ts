@@ -12,6 +12,7 @@ import {
   MailPlus,
   MessageCircle,
   MessagesSquare,
+  QrCode,
   Receipt,
   ScrollText,
   Settings,
@@ -77,6 +78,15 @@ export const topNavBottom: NavSpec[] = [
 
 // Section accordion. Single-select — only one section open at a time.
 export const sections: NavSection[] = [
+  {
+    // NopQueue: queues of the company's sites.
+    id: "queues",
+    captionKey: "qr.navCaption",
+    icon: QrCode,
+    items: [
+      { to: "/queues/qr", labelKey: "qr.navQr", icon: QrCode, perm: "Permissions.Queues.Setup.View" },
+    ],
+  },
   {
     // NopQueue: the club's sports facilities (Courts module).
     id: "club",

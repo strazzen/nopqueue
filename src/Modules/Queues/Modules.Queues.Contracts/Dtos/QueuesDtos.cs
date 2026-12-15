@@ -9,7 +9,9 @@ public sealed record SiteDto(
     double? Longitude,
     string TimeZoneId,
     double? RemoteRadiusKm,
-    bool IsActive);
+    bool IsActive,
+    bool QrEnabled,
+    string? QrCode);
 
 /// <summary>A weekly window when a service hands out tickets, in site local time.</summary>
 public sealed record ServiceHoursDto(DayOfWeek Day, TimeOnly Start, TimeOnly End);
@@ -24,7 +26,8 @@ public sealed record QueueServiceDto(
     bool AllowRemote,
     bool IsActive,
     int SortOrder,
-    IReadOnlyList<ServiceHoursDto> Hours);
+    IReadOnlyList<ServiceHoursDto> Hours,
+    bool AllowQr);
 
 public sealed record CounterDto(
     Guid Id,
@@ -168,3 +171,27 @@ public sealed record VisitorSiteDto(
     IReadOnlyList<VisitorServiceDto> Services);
 
 public sealed record VisitorServiceDto(Guid Id, string Code, string Name, string? Description, int Waiting, bool OpenNow, bool AllowRemote);
+
+/// <summary>Web page of a site's QR code: the services that give numbers from the page.</summary>
+public sealed record WebSiteDto(string CompanyName, string SiteName, string? Address, string? City, IReadOnlyList<WebServiceDto> Services);
+
+public sealed record WebServiceDto(Guid Id, string Code, string Name, string? Description, bool OpenNow);
+
+/// <summary>
+/// A number taken from the QR page, as the phone sees it: no personal data, only what the waiting
+/// room shows. <c>RecallCount</c> changes on every recall, so the page alerts again.
+/// </summary>
+public sealed record WebTicketDto(
+    string Number,
+    string SiteName,
+    string ServiceName,
+    TicketStatus Status,
+    TicketPriority Priority,
+    DateTime IssuedAtUtc,
+    DateTime? CalledAtUtc,
+    string? CounterName,
+    CounterKind? CounterKind,
+    int RecallCount);
+
+/// <summary>The new number and the secret key the page keeps to follow it (shown once, only its hash is stored).</summary>
+public sealed record WebTicketIssuedDto(string Key, WebTicketDto Ticket);
