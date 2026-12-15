@@ -31,7 +31,7 @@ test.describe("login — page chrome", () => {
   test("renders the NopQueue logo lockup with the tagline", async ({ page }) => {
     await page.goto("/login");
     await expect(page.getByRole("img", { name: /nopqueue/i })).toBeVisible();
-    await expect(page.getByText(/club like a social/i)).toBeVisible();
+    await expect(page.getByText(/queues and appointments, without the wait|code e appuntamenti, senza attese/i)).toBeVisible();
     await expect(page.getByRole("heading", { name: /welcome back/i })).toBeVisible();
     await expect(page.getByText(/sign in to your account/i)).toBeVisible();
   });
