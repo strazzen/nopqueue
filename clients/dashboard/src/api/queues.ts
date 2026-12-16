@@ -75,6 +75,89 @@ export const issueSiteQrCode = (siteId: string) =>
 /** What the printed QR opens: the public page of this dashboard. */
 export const qrPageUrl = (code: string) => `${window.location.origin}/q/${code}`;
 
+// ─── Room / desk operator and call buttons ─────────────────────────────
+
+export type TicketSource = "Kiosk" | "App" | "Desk" | "Appointment" | "Qr";
+
+export type CounterDto = {
+  id: string;
+  siteId: string;
+  name: string;
+  kind: CounterKind;
+  isActive: boolean;
+  isOpen: boolean;
+  sortOrder: number;
+  serviceIds: string[];
+};
+
+export type StaffTicketDto = {
+  id: string;
+  number: string;
+  serviceId: string;
+  serviceCode: string;
+  priority: TicketPriority;
+  status: TicketStatus;
+  source: TicketSource;
+  issuedAtUtc: string;
+  referenceAtUtc: string;
+  calledAtUtc?: string | null;
+  counterId?: string | null;
+  recallCount: number;
+  hasApp: boolean;
+  visitorName?: string | null;
+  visitorPhone?: string | null;
+  appointmentId?: string | null;
+  scheduledAtUtc?: string | null;
+  assignedCounterId?: string | null;
+};
+
+export type CounterBoardDto = { counter: CounterDto; current?: StaffTicketDto | null; waiting: StaffTicketDto[] };
+
+export type CounterCallDto = { completed?: StaffTicketDto | null; called?: StaffTicketDto | null };
+
+export const listCounters = (siteId: string) => apiFetch<CounterDto[]>(`${BASE}/sites/${siteId}/counters`);
+
+export const getCounterBoard = (counterId: string) => apiFetch<CounterBoardDto>(`${BASE}/counters/${counterId}/board`);
+
+/** The doctor's call: opens the room if closed, closes the current visitor as served, calls the next. */
+export const callNextAtCounter = (counterId: string) =>
+  apiFetch<CounterCallDto>(`${BASE}/counters/${counterId}/next`, { method: "POST" });
+
+/** Calls again the visitor called at the room; null when nobody is called there. */
+export const recallAtCounter = async (counterId: string) =>
+  (await apiFetch<StaffTicketDto | null>(`${BASE}/counters/${counterId}/recall`, { method: "POST" })) ?? null;
+
+export const closeCounter = (counterId: string) => apiFetch<void>(`${BASE}/counters/${counterId}/close`, { method: "POST" });
+
+export type CounterButtonDto = {
+  id: string;
+  name: string;
+  siteId: string;
+  siteName: string;
+  counterId: string;
+  counterName: string;
+  createdAtUtc: string;
+  lastPressedAtUtc?: string | null;
+};
+
+export type CounterButtonSecretDto = { button: CounterButtonDto; token: string };
+
+export const listCounterButtons = () => apiFetch<CounterButtonDto[]>(`${BASE}/buttons`);
+
+export const createCounterButton = (counterId: string, name: string) =>
+  apiFetch<CounterButtonSecretDto>(`${BASE}/buttons`, { method: "POST", body: JSON.stringify({ counterId, name }) });
+
+export const renewCounterButtonToken = (buttonId: string) =>
+  apiFetch<CounterButtonSecretDto>(`${BASE}/buttons/${buttonId}/new-link`, { method: "POST" });
+
+export const deleteCounterButton = (buttonId: string) => apiFetch<void>(`${BASE}/buttons/${buttonId}`, { method: "DELETE" });
+
+export type ButtonGesture = "next" | "recall";
+
+/** The URL the Wi-Fi button calls for a gesture (GET or POST). */
+export const buttonUrl = (token: string, gesture: ButtonGesture) =>
+  `${env.apiBase || window.location.origin}${BASE}/buttons/${token}/${gesture}`;
+
 // ─── QR page (anonymous: no token, no tenant) ──────────────────────────
 
 export type WebServiceDto = { id: string; code: string; name: string; description?: string | null; openNow: boolean };

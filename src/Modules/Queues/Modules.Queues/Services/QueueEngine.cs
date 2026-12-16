@@ -170,6 +170,43 @@ public sealed class QueueEngine(QueuesDbContext db, QueuesNotifier notifier, Tim
         }
     }
 
+    /// <summary>
+    /// The doctor's single gesture: opens the counter if it is closed, closes the visitor at the counter
+    /// (called or being served) as served, then calls the next one. Called is null when nobody waits.
+    /// </summary>
+    public async Task<(Ticket? Completed, Ticket? Called)> CallNextAtCounterAsync(string tenantId, Guid counterId, Guid? operatorUserId, CancellationToken ct)
+    {
+        Counter counter = await RequireCounterAsync(tenantId, counterId, ct).ConfigureAwait(false);
+        if (!counter.IsActive)
+        {
+            throw new QueueRuleException($"{counter.Name} is not active.", QueueErrorCodes.CounterClosed);
+        }
+        bool opened = !counter.IsOpen;
+        if (opened) counter.Open();
+        Ticket? current = await CurrentAtCounterAsync(counter.Id, ct).ConfigureAwait(false);
+        if (current is not null)
+        {
+            current.Complete(UtcNow);
+            await SaveAsync(current, ct).ConfigureAwait(false);
+        }
+        else if (opened)
+        {
+            await db.SaveChangesAsync(ct).ConfigureAwait(false);
+            await notifier.ChangedAsync(counter.TenantId, counter.SiteId, null, ct).ConfigureAwait(false);
+        }
+        Ticket? next = await CallNextAsync(tenantId, counterId, operatorUserId, ct).ConfigureAwait(false);
+        return (current, next);
+    }
+
+    /// <summary>Calls the visitor at the counter again (board and voice); null when nobody is called there.</summary>
+    public async Task<Ticket?> RecallAtCounterAsync(string tenantId, Guid counterId, CancellationToken ct)
+    {
+        Counter counter = await RequireCounterAsync(tenantId, counterId, ct).ConfigureAwait(false);
+        Ticket? current = await CurrentAtCounterAsync(counter.Id, ct).ConfigureAwait(false);
+        if (current is null || current.Status != TicketStatus.Called) return null;
+        return await RecallAsync(current, ct).ConfigureAwait(false);
+    }
+
     public async Task<Ticket> CallSpecificAsync(string tenantId, Guid ticketId, Guid counterId, Guid? operatorUserId, CancellationToken ct)
     {
         Counter counter = await RequireCallableCounterAsync(tenantId, counterId, ct).ConfigureAwait(false);

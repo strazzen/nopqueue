@@ -60,3 +60,13 @@ public enum AppointmentStatus
     Cancelled = 2,
     NoShow = 3
 }
+
+/// <summary>Gesture of a physical call button.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter))]
+public enum ButtonGesture
+{
+    /// <summary>Close the current visitor and call the next.</summary>
+    Next = 0,
+    /// <summary>Call the current visitor again.</summary>
+    Recall = 1
+}

@@ -256,6 +256,50 @@ namespace NopQueue.Migrations.PostgreSQL.Queues
                     b.ToTable("Counters", "queues");
                 });
 
+            modelBuilder.Entity("FSH.Modules.Queues.Domain.CounterButton", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CounterId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("LastPressedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<Guid>("SiteId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CounterId");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.ToTable("CounterButtons", "queues");
+                });
+
             modelBuilder.Entity("FSH.Modules.Queues.Domain.CounterService", b =>
                 {
                     b.Property<Guid>("CounterId")
@@ -637,6 +681,15 @@ namespace NopQueue.Migrations.PostgreSQL.Queues
                     b.HasIndex("SiteId", "Status", "ServiceId");
 
                     b.ToTable("Tickets", "queues");
+                });
+
+            modelBuilder.Entity("FSH.Modules.Queues.Domain.CounterButton", b =>
+                {
+                    b.HasOne("FSH.Modules.Queues.Domain.Counter", null)
+                        .WithMany()
+                        .HasForeignKey("CounterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("FSH.Modules.Queues.Domain.CounterService", b =>

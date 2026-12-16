@@ -13,6 +13,8 @@ import {
   MessageCircle,
   MessagesSquare,
   QrCode,
+  RadioTower,
+  Stethoscope,
   Receipt,
   ScrollText,
   Settings,
@@ -84,6 +86,8 @@ export const sections: NavSection[] = [
     captionKey: "qr.navCaption",
     icon: QrCode,
     items: [
+      { to: "/queues/room", labelKey: "room.nav", icon: Stethoscope, perm: "Permissions.Queues.Desk.View" },
+      { to: "/queues/buttons", labelKey: "buttons.nav", icon: RadioTower, perm: "Permissions.Queues.Devices.View" },
       { to: "/queues/qr", labelKey: "qr.navQr", icon: QrCode, perm: "Permissions.Queues.Setup.View" },
     ],
   },

@@ -116,6 +116,8 @@ const ChatPage = lazyNamed(() => import("@/pages/chat/chat-page"), "ChatPage");
 const QrCodesPage = lazyNamed(() => import("@/pages/queues/qr-codes"), "QrCodesPage");
 const QrPosterPage = lazyNamed(() => import("@/pages/queues/qr-poster"), "QrPosterPage");
 const WebTicketPage = lazyNamed(() => import("@/pages/queues/web-ticket"), "WebTicketPage");
+const RoomPage = lazyNamed(() => import("@/pages/queues/room"), "RoomPage");
+const CallButtonsPage = lazyNamed(() => import("@/pages/queues/call-buttons"), "CallButtonsPage");
 
 /**
  * RouteFallback — what shows while a lazy chunk is downloading. Mirrors
@@ -219,6 +221,8 @@ export const router = createBrowserRouter([
           { path: "system/sessions", element: withSuspense(<SessionsPage />) },
           { path: "files", element: withSuspense(<MyFilesPage />) },
           { path: "queues/qr", element: withSuspense(<QrCodesPage />) },
+          { path: "queues/room", element: withSuspense(<RoomPage />) },
+          { path: "queues/buttons", element: withSuspense(<CallButtonsPage />) },
           { path: "chat", element: withSuspense(<ChatPage />) },
           { path: "chat/:channelId", element: withSuspense(<ChatPage />) },
           { path: "courts", element: withSuspense(<CourtsPage />) },

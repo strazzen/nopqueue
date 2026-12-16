@@ -36,3 +36,26 @@ public sealed record SetTicketPriorityCommand(Guid TicketId, TicketPriority Prio
 
 /// <summary>A ticket issued at the desk (urgent allowed), for walk-ins without the kiosk.</summary>
 public sealed record IssueDeskTicketCommand(Guid ServiceId, TicketPriority Priority) : ICommand<PublicTicketDto>;
+
+/// <summary>
+/// The doctor's call: opens the counter if closed, closes the current visitor as served and calls the next.
+/// </summary>
+public sealed record CallNextAtCounterCommand(Guid CounterId) : ICommand<CounterCallDto>;
+
+/// <summary>Calls again the visitor called at the counter; null when there is none.</summary>
+public sealed record CallAgainAtCounterCommand(Guid CounterId) : ICommand<StaffTicketDto?>;
+
+// Physical call buttons (commercial Wi-Fi buttons calling a secret URL).
+
+public sealed record ListCounterButtonsQuery : IQuery<IReadOnlyList<CounterButtonDto>>;
+
+/// <summary>Returns the secret once: the URLs to configure in the button.</summary>
+public sealed record CreateCounterButtonCommand(Guid CounterId, string Name) : ICommand<CounterButtonSecretDto>;
+
+/// <summary>A new secret for the button: the old URLs stop working.</summary>
+public sealed record RenewCounterButtonTokenCommand(Guid ButtonId) : ICommand<CounterButtonSecretDto>;
+
+public sealed record DeleteCounterButtonCommand(Guid ButtonId) : ICommand<Unit>;
+
+/// <summary>A press of the button, authenticated by the secret in the URL.</summary>
+public sealed record PressCounterButtonCommand(string Token, ButtonGesture Gesture) : ICommand<ButtonPressDto>;

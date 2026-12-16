@@ -103,6 +103,15 @@ public sealed class QueuesModule : IModule
         group.MapTransferTicketEndpoint();
         group.MapSetTicketPriorityEndpoint();
         group.MapIssueDeskTicketEndpoint();
+        group.MapCallNextAtCounterEndpoint();
+        group.MapCallAgainAtCounterEndpoint();
+
+        // Call buttons: managed by the staff, pressed anonymously with the secret in the URL.
+        group.MapListCounterButtonsEndpoint();
+        group.MapCreateCounterButtonEndpoint();
+        group.MapRenewCounterButtonTokenEndpoint();
+        group.MapDeleteCounterButtonEndpoint();
+        group.MapCallFromButtonEndpoint();
 
         // Devices: the device side is anonymous (token header), the staff side needs permissions.
         group.MapRegisterDeviceEndpoint();

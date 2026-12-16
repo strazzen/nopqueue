@@ -195,3 +195,25 @@ public sealed record WebTicketDto(
 
 /// <summary>The new number and the secret key the page keeps to follow it (shown once, only its hash is stored).</summary>
 public sealed record WebTicketIssuedDto(string Key, WebTicketDto Ticket);
+
+/// <summary>Result of the doctor's call: who was closed, who was called (null = nobody waits).</summary>
+public sealed record CounterCallDto(StaffTicketDto? Completed, StaffTicketDto? Called);
+
+public sealed record CounterButtonDto(
+    Guid Id,
+    string Name,
+    Guid SiteId,
+    string SiteName,
+    Guid CounterId,
+    string CounterName,
+    DateTime CreatedAtUtc,
+    DateTime? LastPressedAtUtc);
+
+/// <summary>The button and its secret, shown once: the URLs are .../buttons/{Token}/next and /recall.</summary>
+public sealed record CounterButtonSecretDto(CounterButtonDto Button, string Token);
+
+/// <summary>
+/// What a press did: Called (Number = the called ticket), Empty (nobody waits), Recalled, Nothing
+/// (recall with nobody called), Ignored (too close to the previous press).
+/// </summary>
+public sealed record ButtonPressDto(string Result, string? Number, string CounterName);

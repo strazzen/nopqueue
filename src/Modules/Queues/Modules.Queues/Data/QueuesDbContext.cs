@@ -30,6 +30,7 @@ public sealed class QueuesDbContext : BaseDbContext
     public DbSet<Ticket> Tickets => Set<Ticket>();
     public DbSet<QueueSettings> Settings => Set<QueueSettings>();
     public DbSet<Device> Devices => Set<Device>();
+    public DbSet<CounterButton> CounterButtons => Set<CounterButton>();
     public DbSet<AppointmentType> AppointmentTypes => Set<AppointmentType>();
     public DbSet<AgendaWindow> AgendaWindows => Set<AgendaWindow>();
     public DbSet<AgendaBlock> AgendaBlocks => Set<AgendaBlock>();

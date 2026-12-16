@@ -153,6 +153,8 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
         "NotificationCreated",
         // NopQueue: new message in a conversation with the club's players (Messaging module).
         "MessagingChanged",
+        // NopQueue: a queue of a site changed (call, new ticket, close): reload the room / desk.
+        "QueuesChanged",
       ]) {
         wire(event);
       }

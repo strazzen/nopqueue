@@ -4,7 +4,7 @@ Gestione delle code di attesa per strutture (sanitarie e non): totem, sportelli,
 gli utenti. Questo documento raccoglie decisioni, regole di dominio e insidie, per riprendere il lavoro da
 qualsiasi PC o sessione. Convenzioni generali del kit in [`AGENTS.md`](../AGENTS.md).
 
-Ultimo aggiornamento: 2026-12-14 · Repository GitHub: [`strazzen/nopqueue`](https://github.com/strazzen/nopqueue), branch `main`.
+Ultimo aggiornamento: 2026-12-15 · Repository GitHub: [`strazzen/nopqueue`](https://github.com/strazzen/nopqueue), branch `main`.
 
 ## Base tecnica
 
@@ -190,21 +190,49 @@ si prende il numero dal browser e lo si segue fino alla chiamata. Niente account
   dashboard da cui si stampa: in produzione va stampato dal dominio pubblico.
 - La chiusura del giorno annulla anche i numeri del QR rimasti aperti; la conservazione li cancella come gli altri.
 
-### Chiamata del medico (deciso il 2026-12-07, da realizzare)
+### Chiamata del medico (fatto il 2026-12-15, deciso il 2026-12-07 e il 2026-12-15)
 
-- **Chiamata**: la fa il responsabile dell'ambulatorio in quel momento (il medico) con un pulsante **fisico** (Wi-Fi,
-  abbinato all'ambulatorio come i TV; oppure USB/Bluetooth che preme un tasto nella pagina operatore della dashboard) o
-  **virtuale** (dashboard, o una funzione dell'app Android/iOS per lo staff).
+Chi chiama è il responsabile dell'ambulatorio in quel momento (il medico), con un **solo gesto** per tutta la giornata.
+
+![Pagina Ambulatorio](img/ambulatorio.png)
+
+- **Chiudi e chiama** (`QueueEngine.CallNextAtCounterAsync`): se l'ambulatorio è chiuso **si apre da solo**; il paziente
+  in corso (chiamato o in visita) si chiude come **servito**; poi si chiama il successivo con le regole della coda. Coda
+  vuota: nessuna chiamata, l'ambulatorio resta aperto. Un ambulatorio disattivato rifiuta (`queues.counter.closed`).
+- **Richiama**: ripete la chiamata del paziente chiamato (tabellone e voce); se nessuno è chiamato non fa nulla.
+- **Pulsante Wi-Fi commerciale** (es. Shelly Button1, Shelly BLU con gateway), niente firmware: dalla dashboard si crea un
+  pulsante per l'ambulatorio e si ottengono due link segreti da incollare nelle azioni del pulsante:
+  pressione singola `…/api/v1/queues/buttons/{segreto}/next`, doppia `…/buttons/{segreto}/recall` (GET o POST, anonimi:
+  il segreto è la credenziale). Segreto di 24 byte casuali (32 caratteri URL-safe), nel DB solo l'hash SHA-256
+  (`CounterButton.TokenHash`); i link si vedono **una volta sola**, poi si può generare un **nuovo link** (il vecchio
+  smette subito di funzionare) o eliminare il pulsante. Si registra l'ultima pressione.
+- **Antirimbalzo**: pressioni a meno di **3 s** dalla precedente (stesso pulsante) sono ignorate; controllo e
+  aggiornamento sono una sola istruzione SQL, quindi 5 richieste insieme danno 1 chiamata. Risposta JSON
+  `{ result: Called|Empty|Recalled|Nothing|Ignored, number, counterName }`; segreto sconosciuto o gesto errato: 404.
+  Nessun limite `auth` sui link (vale il limite globale per IP).
+- **Pagina Ambulatorio** della dashboard (`/queues/room`): sede e ambulatorio scelti una volta (restano sul computer),
+  paziente in corso in grande con nome, telefono e orario dell'appuntamento se l'azienda li vede, pulsanti "Chiudi e
+  chiama il successivo" e "Richiama", coda in attesa, chiusura dell'ambulatorio. **Tastiera, telecomandi da
+  presentazione USB e clicker Bluetooth**: → PagGiù ↓ Spazio Invio = chiudi e chiama; ← PagSu ↑ = richiama (ignorati
+  mentre si scrive in un campo o con un dialogo aperto, e i tasti tenuti premuti). Si aggiorna in tempo reale con
+  l'evento `QueuesChanged` dell'hub del kit (una pressione del pulsante Wi-Fi arriva sulla pagina in ~0,1 s) e ogni 20 s.
+- **Pagina Pulsanti di chiamata** (`/queues/buttons`): elenco con sede, ambulatorio e ultima pressione; aggiunta, nuovo
+  link, eliminazione; istruzioni per configurare il pulsante. Il link usa `apiBase` della dashboard (o l'indirizzo della
+  pagina): in produzione l'API deve essere raggiungibile dal Wi-Fi della struttura con quell'indirizzo.
+- **API**: staff `POST /counters/{id}/next` → `CounterCallDto { completed, called }` e `POST /counters/{id}/recall`
+  (`Queues.Desk.Operate`); pulsanti `GET /buttons` (`Queues.Devices.View`), `POST /buttons` { counterId, name },
+  `POST /buttons/{id}/new-link`, `DELETE /buttons/{id}` (`Queues.Devices.Manage`); anonimo `GET|POST /buttons/{segreto}/{next|recall}`.
+- Migrazione `AddCounterButtons` (tabella `queues.CounterButtons`, cancellata con l'ambulatorio).
+- Resta da fare: la stessa funzione nell'**app Android/iOS per lo staff** (le API ci sono).
 
 ## Prossimi passi
 
 1. **Push** per "quasi il tuo turno" e "sei chiamato" (oggi Push usa ancora le categorie di Klubo e il campo `PlayerId`,
    che ora contiene l'id dell'account visitatore).
-2. **Chiamata del medico** (sopra).
-3. **Dashboard React**: configurazione (sedi, servizi, orari, sportelli, tipologie, agende), pannello sportello,
+2. **Dashboard React**: configurazione (sedi, servizi, orari, sportelli, tipologie, agende), pannello sportello,
    appuntamenti del giorno, abbinamento TV/totem, statistiche. Oggi contiene ancora le pagine di Klubo (bookings, club,
    courts, members, messages) che chiamano API tolte: da togliere.
-4. **App totem** (Flutter, stessa base dell'app TV: le API ci sono, check-in col codice compreso) e **app utenti**
+3. **App totem** (Flutter, stessa base dell'app TV: le API ci sono, check-in col codice compreso) e **app utenti**
    Android/iOS. `clients/players` è l'app giocatori di Klubo rinominata: chiama API tolte (members, clubs, bookings,
    documents); va rifatta come app utenti (si possono riusare login, profilo, eliminazione account).
 
@@ -224,9 +252,9 @@ si prende il numero dal browser e lo si segue fino alla chiamata. Niente account
 - Flutter web per provare il tabellone in un browser: `flutter build web --no-web-resources-cdn` (senza, CanvasKit si
   scarica da un CDN e la pagina resta bianca dove non è raggiungibile).
 
-## Stato dei test (2026-12-14, in locale)
+## Stato dei test (2026-12-15, in locale)
 
-- .NET: build 0 errori/0 avvisi; unit test tutti verdi (Queues 43, Visitors 10, Identity 312, Architecture 51 e gli altri
+- .NET: build 0 errori/0 avvisi; unit test tutti verdi (Queues 53, Visitors 10, Identity 312, Architecture 51 e gli altri
   moduli del kit). **Integration.Tests** (Testcontainers) qui non partono: Docker funziona (`dockerd` va avviato a mano
   nel container), Postgres e Valkey si scaricano, ma l'immagine `minio/minio` non è scaricabile da Docker Hub e quay.io
   non è raggiungibile. Sul PC con Docker Desktop dovrebbero girare; altrimenti va cambiata l'immagine in
@@ -234,9 +262,11 @@ si prende il numero dal browser e lo si segue fino alla chiamata. Niente account
 - Prove end-to-end sull'API locale: Visitors (profilo, collegamento, eliminazione), appuntamenti (50 controlli più la
   prova di concorrenza), QR code (31 controlli sull'API più la prova nel browser con posizione simulata: pagina dello
   staff, cartello, numero dal telefono, chiamata arrivata in meno di 1 s via hub, richiamo, telefono lontano, posizione
-  negata), script in scratchpad non versionati.
-- React: admin lint 0 errori, build ok, Playwright 109/109; dashboard lint 0 errori, build ok, Playwright 156/157 (5 nuovi
-  in `tests/queues/qr.spec.ts`; il test "View roadmap" del kit fallisce anche senza modifiche: qui il proxy blocca
+  negata), chiamata del medico (27 controlli: apertura automatica, chiudi e chiama, richiamo, pulsante Wi-Fi, antirimbalzo,
+  5 pressioni insieme, nuovo link, eliminazione, permessi) più la prova nel browser (pagina Ambulatorio con tasti, pulsante
+  creato dalla dashboard e premuto via GET, pagina aggiornata dall'hub in ~0,1 s), script in scratchpad non versionati.
+- React: admin lint 0 errori, build ok, Playwright 109/109; dashboard lint 0 errori, build ok, Playwright 162/163 (5 in
+  `tests/queues/qr.spec.ts`, 6 in `tests/queues/room.spec.ts`; il test "View roadmap" del kit fallisce anche senza modifiche: qui il proxy blocca
   `github.githubassets.com`).
 - Flutter: board analyze pulito, 3 test; prova dal vivo nel browser (build web) con abbinamento, check-in al totem e
   chiamata dell'ambulatorio. players: 43 test verdi ma è l'app di Klubo (vedi sopra).

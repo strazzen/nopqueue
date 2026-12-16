@@ -146,3 +146,20 @@ public sealed class DeviceConfiguration : IEntityTypeConfiguration<Device>
         builder.HasIndex(x => x.TenantId);
     }
 }
+
+public sealed class CounterButtonConfiguration : IEntityTypeConfiguration<CounterButton>
+{
+    public void Configure(EntityTypeBuilder<CounterButton> builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        builder.ToTable("CounterButtons");
+        builder.HasKey(x => x.Id);
+        builder.Property(x => x.Id).ValueGeneratedNever();
+        builder.Property(x => x.TenantId).IsRequired().HasMaxLength(64);
+        builder.Property(x => x.Name).IsRequired().HasMaxLength(CounterButton.MaxNameLength);
+        builder.Property(x => x.TokenHash).IsRequired().HasMaxLength(64);
+        builder.HasIndex(x => x.TokenHash).IsUnique();
+        builder.HasIndex(x => x.TenantId);
+        builder.HasOne<Counter>().WithMany().HasForeignKey(x => x.CounterId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
